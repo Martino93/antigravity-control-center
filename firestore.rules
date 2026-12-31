@@ -1,0 +1,228 @@
+rules_version = '2';
+
+// Assumed Data Model:
+// 1. Collection projects (ID: {projectId}) -> fields:
+//    ownerId: string (required, immutable, 1..128), repoName: string (required, 1..140),
+//    fullName: string (required, 1..200), repoUrl: string (required, 0..500),
+//    description: string (required, 0..1000), language: string (required, 0..80),
+//    visibility: string enum ['public','private'] (required),
+//    status: string enum ['in_progress','running_service','backlog','paused','completed'] (required),
+//    priority: string enum ['critical','high','medium','low'] (required),
+//    assignedNodeId: string (required, 0..100), assignedNodeLabel: string (required, 0..120),
+//    activeBranch: string (required, 0..140),
+//    agentSurface: string enum ['none','windows_app','agy_cli_daemon','remote_control_android','cloud_remote_agent','synology_container'] (required),
+//    servicePort: number (required, 0..65535), nextAction: string (required, 0..500),
+//    notes: string (required, 0..2000), lastPushedAt: string (required, 0..64),
+//    updatedAt: string (required, 1..64).
+// 2. Collection nodes (ID: {nodeId}) -> fields:
+//    ownerId: string (required, immutable, 1..128), slug: string (required, 1..80, ^[a-zA-Z0-9_-]+$),
+//    name: string (required, 1..120), nodeType: string enum ['windows_pc','synology_nas','linux_host'] (required),
+//    lanIp: string (required, 0..100), osVersion: string (required, 0..120),
+//    powerState: string enum ['online','idle','sleeping','offline'] (required),
+//    activeProject: string (required, 0..200), activeBranch: string (required, 0..140),
+//    antigravityMode: string (required, 0..120), cpuPercent: number (required, 0..100),
+//    ramPercent: number (required, 0..100), diskPercent: number (required, 0..100),
+//    tempCelsius: number (required, 0..150), raidStatus: string (required, 0..120),
+//    storageSummary: string (required, 0..200), uptimeText: string (required, 0..120),
+//    servicesJson: string (required, 0..8000),
+//    tokenPreview: string (required, 0..32, server-authoritative: '' on client create, immutable on client update),
+//    lastHeartbeatAt: string (required, 1..64), updatedAt: string (required, 1..64).
+// 3. Collection nodeTokens (ID: {tokenHash}) -> Server-only SHA-256 token hash registry managed exclusively by server.js via firebase-admin.
+// 4. Collection orchestrationTasks (ID: {taskId}) -> fields:
+//    ownerId: string (required, immutable, 1..128), title: string (required, 1..200),
+//    category: string enum ['network_mesh','antigravity_setup','synology_nas','git_workflow','security_env'] (required),
+//    targetDevice: string (required, 1..100), completed: bool (required),
+//    notes: string (required, 0..1000), updatedAt: string (required, 1..64).
+//
+// Access Matrix:
+// - projects/{projectId}: get/list/delete: owner (resource.data.ownerId == request.auth.uid);
+//   create: owner (request.resource.data.ownerId == request.auth.uid) + isValidProject;
+//   update: owner + immutable ['ownerId'] + isValidProject.
+// - nodes/{nodeId}: get/list/delete: owner (resource.data.ownerId == request.auth.uid);
+//   create: owner (request.resource.data.ownerId == request.auth.uid) + tokenPreview == '' + isValidNode;
+//   update: owner + immutable ['ownerId', 'tokenPreview'] + isValidNode (tokenPreview & unattended heartbeats written via Admin SDK).
+// - nodeTokens/{tokenHash}: get/list/create/update/delete: denied to all clients (if false; server Admin SDK only).
+// - orchestrationTasks/{taskId}: get/list/delete: owner (resource.data.ownerId == request.auth.uid);
+//   create: owner (request.resource.data.ownerId == request.auth.uid) + isValidOrchestrationTask;
+//   update: owner + immutable ['ownerId'] + isValidOrchestrationTask.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidProject(data) {
+      let allowed = [
+        'ownerId',
+        'repoName',
+        'fullName',
+        'repoUrl',
+        'description',
+        'language',
+        'visibility',
+        'status',
+        'priority',
+        'assignedNodeId',
+        'assignedNodeLabel',
+        'activeBranch',
+        'agentSurface',
+        'servicePort',
+        'nextAction',
+        'notes',
+        'lastPushedAt',
+        'updatedAt'
+      ];
+      return hasRequiredFields(allowed)
+        && hasOnlyAllowedFields(allowed)
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && data.repoName is string && data.repoName.size() >= 1 && data.repoName.size() <= 140
+        && data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 200
+        && data.repoUrl is string && data.repoUrl.size() <= 500
+        && data.description is string && data.description.size() <= 1000
+        && data.language is string && data.language.size() <= 80
+        && data.visibility in ['public', 'private']
+        && data.status in ['in_progress', 'running_service', 'backlog', 'paused', 'completed']
+        && data.priority in ['critical', 'high', 'medium', 'low']
+        && data.assignedNodeId is string && data.assignedNodeId.size() <= 100
+        && data.assignedNodeLabel is string && data.assignedNodeLabel.size() <= 120
+        && data.activeBranch is string && data.activeBranch.size() <= 140
+        && data.agentSurface in [
+          'none',
+          'windows_app',
+          'agy_cli_daemon',
+          'remote_control_android',
+          'cloud_remote_agent',
+          'synology_container'
+        ]
+        && data.servicePort is number && data.servicePort >= 0 && data.servicePort <= 65535
+        && data.nextAction is string && data.nextAction.size() <= 500
+        && data.notes is string && data.notes.size() <= 2000
+        && data.lastPushedAt is string && data.lastPushedAt.size() <= 64
+        && data.updatedAt is string && data.updatedAt.size() >= 1 && data.updatedAt.size() <= 64;
+    }
+
+    function isValidNode(data) {
+      let allowed = [
+        'ownerId',
+        'slug',
+        'name',
+        'nodeType',
+        'lanIp',
+        'osVersion',
+        'powerState',
+        'activeProject',
+        'activeBranch',
+        'antigravityMode',
+        'cpuPercent',
+        'ramPercent',
+        'diskPercent',
+        'tempCelsius',
+        'raidStatus',
+        'storageSummary',
+        'uptimeText',
+        'servicesJson',
+        'tokenPreview',
+        'lastHeartbeatAt',
+        'updatedAt'
+      ];
+      return hasRequiredFields(allowed)
+        && hasOnlyAllowedFields(allowed)
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && data.slug is string && data.slug.size() >= 1 && data.slug.size() <= 80 && data.slug.matches("^[a-zA-Z0-9_-]+$")
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.nodeType in ['windows_pc', 'synology_nas', 'linux_host']
+        && data.lanIp is string && data.lanIp.size() <= 100
+        && data.osVersion is string && data.osVersion.size() <= 120
+        && data.powerState in ['online', 'idle', 'sleeping', 'offline']
+        && data.activeProject is string && data.activeProject.size() <= 200
+        && data.activeBranch is string && data.activeBranch.size() <= 140
+        && data.antigravityMode is string && data.antigravityMode.size() <= 120
+        && data.cpuPercent is number && data.cpuPercent >= 0 && data.cpuPercent <= 100
+        && data.ramPercent is number && data.ramPercent >= 0 && data.ramPercent <= 100
+        && data.diskPercent is number && data.diskPercent >= 0 && data.diskPercent <= 100
+        && data.tempCelsius is number && data.tempCelsius >= 0 && data.tempCelsius <= 150
+        && data.raidStatus is string && data.raidStatus.size() <= 120
+        && data.storageSummary is string && data.storageSummary.size() <= 200
+        && data.uptimeText is string && data.uptimeText.size() <= 120
+        && data.servicesJson is string && data.servicesJson.size() <= 8000
+        && data.tokenPreview is string && data.tokenPreview.size() <= 32
+        && data.lastHeartbeatAt is string && data.lastHeartbeatAt.size() >= 1 && data.lastHeartbeatAt.size() <= 64
+        && data.updatedAt is string && data.updatedAt.size() >= 1 && data.updatedAt.size() <= 64;
+    }
+
+    function isValidOrchestrationTask(data) {
+      let allowed = [
+        'ownerId',
+        'title',
+        'category',
+        'targetDevice',
+        'completed',
+        'notes',
+        'updatedAt'
+      ];
+      return hasRequiredFields(allowed)
+        && hasOnlyAllowedFields(allowed)
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+        && data.category in ['network_mesh', 'antigravity_setup', 'synology_nas', 'git_workflow', 'security_env']
+        && data.targetDevice is string && data.targetDevice.size() >= 1 && data.targetDevice.size() <= 100
+        && data.completed is bool
+        && data.notes is string && data.notes.size() <= 1000
+        && data.updatedAt is string && data.updatedAt.size() >= 1 && data.updatedAt.size() <= 64;
+    }
+
+    match /projects/{projectId} {
+      allow get, list: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+      allow create: if isAuthenticated()
+        && request.resource.data.ownerId == request.auth.uid
+        && isValidProject(request.resource.data);
+      allow update: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid
+        && areImmutableFieldsUnchanged(['ownerId'])
+        && isValidProject(request.resource.data);
+      allow delete: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+    }
+
+    match /nodes/{nodeId} {
+      allow get, list: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+      allow create: if isAuthenticated()
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.tokenPreview == ''
+        && isValidNode(request.resource.data);
+      allow update: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid
+        && areImmutableFieldsUnchanged(['ownerId', 'tokenPreview'])
+        && isValidNode(request.resource.data);
+      allow delete: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+    }
+
+    match /nodeTokens/{tokenHash} {
+      allow get, list, create, update, delete: if false;
+    }
+
+    match /orchestrationTasks/{taskId} {
+      allow get, list: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+      allow create: if isAuthenticated()
+        && request.resource.data.ownerId == request.auth.uid
+        && isValidOrchestrationTask(request.resource.data);
+      allow update: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid
+        && areImmutableFieldsUnchanged(['ownerId'])
+        && isValidOrchestrationTask(request.resource.data);
+      allow delete: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+    }
+  }
+}

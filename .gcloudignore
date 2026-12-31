@@ -1,0 +1,25 @@
+# Exclude root VCS, secrets, caches, and frontend TypeScript source while preserving node_modules/**/src and dist/
+/.git/
+/.gitignore
+.env
+.env.*
+*.pem
+*.key
+service-account*.json
+credentials*.json
+/.venv/
+/venv/
+__pycache__/
+*.pyc
+/.next/cache/
+/node_modules/.cache/
+/.cache/
+/.turbo/
+/coverage/
+*.map
+*.d.ts
+*.tsbuildinfo
+/src/
+/tsconfig.json
+/vite.config.ts
+/eslint.config.js
