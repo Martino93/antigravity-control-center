@@ -1,12 +1,87 @@
-export type ProjectStatus = 'in_progress' | 'running_service' | 'backlog' | 'paused' | 'completed';
-export type ProjectPriority = 'critical' | 'high' | 'medium' | 'low';
-export type AgentSurface =
-  | 'none'
-  | 'windows_app'
-  | 'agy_cli_daemon'
-  | 'remote_control_android'
-  | 'cloud_remote_agent'
-  | 'synology_container';
+export type StudioMode = 'demo' | 'learning';
+export type PrimaryView = 'studio' | 'resume' | 'catalog';
+
+export interface MetricComparison {
+  metric: string;
+  originalValue: string;
+  revampedValue: string;
+  deltaLabel: string;
+}
+
+export interface PastAuditFinding {
+  fileRef: string;
+  whatYouDid: string;
+  strengthOrPitfall: 'strength' | 'pitfall';
+  technicalDiagnosis: string;
+}
+
+export interface UpgradedTechnique {
+  name: string;
+  replaces: string;
+  whyItImprovesGoal: string;
+  mathematicalMechanism: string;
+}
+
+export interface FirstPrinciplesDerivation {
+  id: string;
+  title: string;
+  intuitionQuestion: string;
+  latexEquation: string;
+  stepByStepExplanation: string;
+  symbolLegend: { symbolLatex: string; meaning: string }[];
+}
+
+export interface ParameterDecisionRow {
+  algorithm: string;
+  parameterLatex: string;
+  originalSetting: string;
+  revampedSetting: string;
+  mathematicalRole: string;
+  biasVarianceTradeoff: string;
+}
+
+export interface MasteryCheckpointSpec {
+  id: string;
+  category: 'past_audit' | 'new_technique' | 'first_principles_math' | 'parameter_decision';
+  prompt: string;
+  question: string;
+  options: string[];
+  correctIndex: number;
+  explanationLatex: string;
+}
+
+export type LabKind =
+  | 'imbalanced_banking'
+  | 'buffon_monte_carlo'
+  | 'neural_boundary_sentiment'
+  | 'mnist_minkowski'
+  | 'clinical_svd_rag'
+  | 'resume_vector_matcher'
+  | 'nhanes_leakage_triage'
+  | 'education_forgetting_ols';
+
+export interface DSProjectStudio {
+  slug: string;
+  repoName: string;
+  relatedRepos?: string[];
+  repoUrl: string;
+  notebookPath: string;
+  domainTag: string;
+  eraLabel: string;
+  title: string;
+  subtitle: string;
+  goalStatement: string;
+  executivePitch: string;
+  resumeAlignment: string[];
+  labKind: LabKind;
+  metrics: MetricComparison[];
+  pastAudit: PastAuditFinding[];
+  upgradedTechniques: UpgradedTechnique[];
+  derivations: FirstPrinciplesDerivation[];
+  parameterDecisions: ParameterDecisionRow[];
+  checkpoints: MasteryCheckpointSpec[];
+  upgradedPythonSnippet: string;
+}
 
 export interface GitHubCatalogRepo {
   repoName: string;
@@ -14,86 +89,48 @@ export interface GitHubCatalogRepo {
   repoUrl: string;
   description: string;
   language: string;
-  visibility: 'public' | 'private';
   defaultBranch: string;
   stars: number;
-  openIssues: number;
   lastPushedAt: string;
-  topics: string[];
+  isDataScience: boolean;
 }
 
-export interface TrackedProject {
+export interface ResumeExperienceItem {
+  role: string;
+  organization: string;
+  location: string;
+  period: string;
+  highlights: string[];
+  linkedProjectSlugs: string[];
+}
+
+export interface ResumeEducationItem {
+  degree: string;
+  institution: string;
+  period: string;
+  focus: string;
+  linkedProjectSlugs: string[];
+}
+
+export interface ConceptMasteryRecord {
   id: string;
   ownerId: string;
-  repoName: string;
-  fullName: string;
-  repoUrl: string;
-  description: string;
-  language: string;
-  visibility: 'public' | 'private';
-  status: ProjectStatus;
-  priority: ProjectPriority;
-  assignedNodeId: string;
-  assignedNodeLabel: string;
-  activeBranch: string;
-  agentSurface: AgentSurface;
-  servicePort: number;
-  nextAction: string;
-  notes: string;
-  lastPushedAt: string;
+  projectSlug: string;
+  checkpointId: string;
+  category: 'past_audit' | 'new_technique' | 'first_principles_math' | 'parameter_decision';
+  mastered: boolean;
+  confidence: number;
   updatedAt: string;
 }
 
-export interface NodeServiceItem {
-  name: string;
-  port: number;
-  status: 'running' | 'stopped';
-  kind: string;
-  detail: string;
-}
-
-export type NodeType = 'windows_pc' | 'synology_nas' | 'linux_host';
-export type PowerState = 'online' | 'idle' | 'sleeping' | 'offline';
-
-export interface ComputeNode {
+export interface StudyNoteRecord {
   id: string;
   ownerId: string;
-  slug: string;
-  name: string;
-  nodeType: NodeType;
-  lanIp: string;
-  osVersion: string;
-  powerState: PowerState;
-  activeProject: string;
-  activeBranch: string;
-  antigravityMode: string;
-  cpuPercent: number;
-  ramPercent: number;
-  diskPercent: number;
-  tempCelsius: number;
-  raidStatus: string;
-  storageSummary: string;
-  uptimeText: string;
-  servicesJson: string;
-  tokenPreview?: string;
-  lastHeartbeatAt: string;
-  updatedAt: string;
-}
-
-export type OrchestrationCategory =
-  | 'network_mesh'
-  | 'antigravity_setup'
-  | 'synology_nas'
-  | 'git_workflow'
-  | 'security_env';
-
-export interface OrchestrationTask {
-  id: string;
-  ownerId: string;
+  projectSlug: string;
   title: string;
-  category: OrchestrationCategory;
-  targetDevice: string;
-  completed: boolean;
-  notes: string;
+  noteType: 'math_intuition' | 'parameter_experiment' | 'demo_talking_point';
+  content: string;
+  parameterSnapshot: string;
+  createdAt: string;
   updatedAt: string;
 }

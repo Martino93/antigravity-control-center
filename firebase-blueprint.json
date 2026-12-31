@@ -1,219 +1,40 @@
 {
   "entities": {
-    "TrackedProject": {
-      "title": "Tracked GitHub Project",
-      "description": "Tracks a GitHub repository, its active development status, assigned machine on the home network, branch, and running service port.",
+    "ConceptMastery": {
+      "title": "Project & Mathematical Concept Mastery Record",
+      "description": "Tracks the user's self-study mastery state across past analysis audits, upgraded ML techniques, first-principles derivations, and parameter decisions for each data science project.",
       "type": "object",
       "properties": {
         "ownerId": {
           "type": "string",
-          "description": "Firebase Auth UID of the project owner",
+          "description": "Firebase Auth UID of the learner",
           "maxLength": 128
         },
-        "repoName": {
+        "projectSlug": {
           "type": "string",
-          "description": "Short repository name",
-          "maxLength": 140
-        },
-        "fullName": {
-          "type": "string",
-          "description": "Full owner/repo identifier",
-          "maxLength": 200
-        },
-        "repoUrl": {
-          "type": "string",
-          "description": "HTTPS GitHub repository URL",
-          "maxLength": 500
-        },
-        "description": {
-          "type": "string",
-          "description": "Repository summary or purpose",
-          "maxLength": 1000
-        },
-        "language": {
-          "type": "string",
-          "description": "Primary programming language",
-          "maxLength": 80
-        },
-        "visibility": {
-          "type": "string",
-          "description": "Repository visibility (public or private)",
-          "maxLength": 20,
-          "pattern": "^(public|private)$"
-        },
-        "status": {
-          "type": "string",
-          "description": "Current workflow state",
-          "maxLength": 32,
-          "pattern": "^(in_progress|running_service|backlog|paused|completed)$"
-        },
-        "priority": {
-          "type": "string",
-          "description": "Execution priority tier",
-          "maxLength": 20,
-          "pattern": "^(critical|high|medium|low)$"
-        },
-        "assignedNodeId": {
-          "type": "string",
-          "description": "Document ID or slug of the machine running this project",
-          "maxLength": 100
-        },
-        "assignedNodeLabel": {
-          "type": "string",
-          "description": "Display name of the assigned computer or server",
-          "maxLength": 120
-        },
-        "activeBranch": {
-          "type": "string",
-          "description": "Active Git branch or worktree",
-          "maxLength": 140
-        },
-        "agentSurface": {
-          "type": "string",
-          "description": "Antigravity surface driving this project",
-          "maxLength": 40,
-          "pattern": "^(none|windows_app|agy_cli_daemon|remote_control_android|cloud_remote_agent|synology_container)$"
-        },
-        "servicePort": {
-          "type": "number",
-          "description": "Local network port if running a dev server or service (0 if none)"
-        },
-        "nextAction": {
-          "type": "string",
-          "description": "Immediate next milestone or task",
-          "maxLength": 500
-        },
-        "notes": {
-          "type": "string",
-          "description": "Operational notes",
-          "maxLength": 2000
-        },
-        "lastPushedAt": {
-          "type": "string",
-          "description": "ISO timestamp of last GitHub push",
-          "maxLength": 64
-        },
-        "updatedAt": {
-          "type": "string",
-          "description": "ISO timestamp of last update",
-          "maxLength": 64
-        }
-      },
-      "required": [
-        "ownerId",
-        "repoName",
-        "fullName",
-        "visibility",
-        "status",
-        "priority",
-        "agentSurface",
-        "servicePort",
-        "updatedAt"
-      ]
-    },
-    "ComputeNode": {
-      "title": "Home Network Compute Node or Synology NAS",
-      "description": "Represents a Windows workstation or Synology NAS on the network, its power/heartbeat state, active project, resource telemetry, and running services.",
-      "type": "object",
-      "properties": {
-        "ownerId": {
-          "type": "string",
-          "description": "Firebase Auth UID of the node owner",
-          "maxLength": 128
-        },
-        "slug": {
-          "type": "string",
-          "description": "Machine identifier slug (e.g. windows-pc-1, windows-pc-2, synology-nas)",
+          "description": "Identifier slug of the data science repository module",
           "maxLength": 80,
           "pattern": "^[a-zA-Z0-9_-]+$"
         },
-        "name": {
+        "checkpointId": {
           "type": "string",
-          "description": "Human-readable computer name",
-          "maxLength": 120
+          "description": "Identifier of the mathematical or algorithmic checkpoint",
+          "maxLength": 100,
+          "pattern": "^[a-zA-Z0-9_-]+$"
         },
-        "nodeType": {
+        "category": {
           "type": "string",
-          "description": "Hardware platform role",
-          "maxLength": 32,
-          "pattern": "^(windows_pc|synology_nas|linux_host)$"
+          "description": "Learning dimension (past_audit, new_technique, first_principles_math, parameter_decision)",
+          "maxLength": 40,
+          "pattern": "^(past_audit|new_technique|first_principles_math|parameter_decision)$"
         },
-        "lanIp": {
-          "type": "string",
-          "description": "LAN IPv4 or Tailscale MagicDNS address",
-          "maxLength": 100
+        "mastered": {
+          "type": "boolean",
+          "description": "Whether this concept or derivation has been mastered"
         },
-        "osVersion": {
-          "type": "string",
-          "description": "Operating system or DSM release",
-          "maxLength": 120
-        },
-        "powerState": {
-          "type": "string",
-          "description": "Reported power/availability state",
-          "maxLength": 24,
-          "pattern": "^(online|idle|sleeping|offline)$"
-        },
-        "activeProject": {
-          "type": "string",
-          "description": "Primary repository or workload currently running on this machine",
-          "maxLength": 200
-        },
-        "activeBranch": {
-          "type": "string",
-          "description": "Checked-out branch or worktree on this machine",
-          "maxLength": 140
-        },
-        "antigravityMode": {
-          "type": "string",
-          "description": "Active Antigravity mode on this host (e.g. Remote Control Enabled, agy Daemon)",
-          "maxLength": 120
-        },
-        "cpuPercent": {
+        "confidence": {
           "type": "number",
-          "description": "CPU utilization percentage (0-100)"
-        },
-        "ramPercent": {
-          "type": "number",
-          "description": "RAM utilization percentage (0-100)"
-        },
-        "diskPercent": {
-          "type": "number",
-          "description": "Primary volume utilization percentage (0-100)"
-        },
-        "tempCelsius": {
-          "type": "number",
-          "description": "System or drive temperature in Celsius (0-150)"
-        },
-        "raidStatus": {
-          "type": "string",
-          "description": "Synology storage pool / RAID health status",
-          "maxLength": 120
-        },
-        "storageSummary": {
-          "type": "string",
-          "description": "Formatted volume capacity summary",
-          "maxLength": 200
-        },
-        "uptimeText": {
-          "type": "string",
-          "description": "Human-readable system uptime",
-          "maxLength": 120
-        },
-        "servicesJson": {
-          "type": "string",
-          "description": "JSON-serialized array of running local services, ports, and Docker containers",
-          "maxLength": 8000
-        },
-        "tokenPreview": {
-          "type": "string",
-          "description": "Masked preview of the assigned heartbeat ingest key",
-          "maxLength": 32
-        },
-        "lastHeartbeatAt": {
-          "type": "string",
-          "description": "ISO timestamp of most recent heartbeat or check-in",
-          "maxLength": 64
+          "description": "Self-rated mastery confidence from 1 to 5"
         },
         "updatedAt": {
           "type": "string",
@@ -223,106 +44,82 @@
       },
       "required": [
         "ownerId",
-        "slug",
-        "name",
-        "nodeType",
-        "powerState",
-        "cpuPercent",
-        "ramPercent",
-        "diskPercent",
-        "servicesJson",
-        "lastHeartbeatAt",
+        "projectSlug",
+        "checkpointId",
+        "category",
+        "mastered",
+        "confidence",
         "updatedAt"
       ]
     },
-    "NodeIngestToken": {
-      "title": "Server-Managed Node Heartbeat Token Hash",
-      "description": "Server-only lookup mapping SHA-256 hash of a machine heartbeat API key to a ComputeNode ID and owner UID.",
+    "StudyNote": {
+      "title": "Personal Learning Note & Experiment Snapshot",
+      "description": "Stores personal first-principles math takeaways, interview talking points, and interactive parameter experiment snapshots for a data science project.",
       "type": "object",
       "properties": {
         "ownerId": {
           "type": "string",
-          "description": "Firebase Auth UID of the owner",
+          "description": "Firebase Auth UID of the author",
           "maxLength": 128
         },
-        "nodeId": {
+        "projectSlug": {
           "type": "string",
-          "description": "Target Firestore document ID in /nodes",
-          "maxLength": 128
+          "description": "Identifier slug of the data science repository module",
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_-]+$"
         },
-        "tokenPreview": {
+        "title": {
           "type": "string",
-          "description": "Masked prefix of the token",
-          "maxLength": 32
+          "description": "Concise title for the note or experiment preset",
+          "maxLength": 160
+        },
+        "noteType": {
+          "type": "string",
+          "description": "Note classification (math_intuition, parameter_experiment, demo_talking_point)",
+          "maxLength": 40,
+          "pattern": "^(math_intuition|parameter_experiment|demo_talking_point)$"
+        },
+        "content": {
+          "type": "string",
+          "description": "Detailed study note or mathematical observation",
+          "maxLength": 3000
+        },
+        "parameterSnapshot": {
+          "type": "string",
+          "description": "JSON summary of interactive simulator parameters at save time",
+          "maxLength": 1200
         },
         "createdAt": {
           "type": "string",
           "description": "ISO creation timestamp",
           "maxLength": 64
-        }
-      },
-      "required": ["ownerId", "nodeId", "tokenPreview", "createdAt"]
-    },
-    "OrchestrationTask": {
-      "title": "Multi-Machine Orchestration Action Item",
-      "description": "Checklist item for configuring and orchestrating workflows across Android, two Windows PCs, and a Synology NAS.",
-      "type": "object",
-      "properties": {
-        "ownerId": {
-          "type": "string",
-          "description": "Firebase Auth UID of the owner",
-          "maxLength": 128
-        },
-        "title": {
-          "type": "string",
-          "description": "Actionable recommendation title",
-          "maxLength": 200
-        },
-        "category": {
-          "type": "string",
-          "description": "Orchestration pillar",
-          "maxLength": 40,
-          "pattern": "^(network_mesh|antigravity_setup|synology_nas|git_workflow|security_env)$"
-        },
-        "targetDevice": {
-          "type": "string",
-          "description": "Target device(s) for this step",
-          "maxLength": 100
-        },
-        "completed": {
-          "type": "boolean",
-          "description": "Whether the setup step is complete"
-        },
-        "notes": {
-          "type": "string",
-          "description": "Implementation details or local IP/path notes",
-          "maxLength": 1000
         },
         "updatedAt": {
           "type": "string",
-          "description": "ISO timestamp of last update",
+          "description": "ISO update timestamp",
           "maxLength": 64
         }
       },
-      "required": ["ownerId", "title", "category", "targetDevice", "completed", "updatedAt"]
+      "required": [
+        "ownerId",
+        "projectSlug",
+        "title",
+        "noteType",
+        "content",
+        "parameterSnapshot",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
-    "/projects/{projectId}": {
-      "schema": "TrackedProject",
-      "description": "Per-user tracked GitHub repositories and active machine/branch assignments"
+    "/conceptMastery/{masteryId}": {
+      "schema": "ConceptMastery",
+      "description": "Per-user first-principles math and ML upgrade mastery checkpoints"
     },
-    "/nodes/{nodeId}": {
-      "schema": "ComputeNode",
-      "description": "Per-user registered Windows computers and Synology NAS nodes with telemetry and running services"
-    },
-    "/nodeTokens/{tokenHash}": {
-      "schema": "NodeIngestToken",
-      "description": "Server-only SHA-256 token hash registry used by /api/telemetry/heartbeat"
-    },
-    "/orchestrationTasks/{taskId}": {
-      "schema": "OrchestrationTask",
-      "description": "Per-user multi-computer and Synology orchestration checklist items"
+    "/studyNotes/{noteId}": {
+      "schema": "StudyNote",
+      "description": "Per-user personal study notes, demo talking points, and saved simulator parameter experiments"
     }
   }
 }

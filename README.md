@@ -1,42 +1,40 @@
-# Project & Fleet Command Center
+# Mohamed Martino — Data Science Demo Studio & First-Principles Learning Lab
 
-Unified operations dashboard to review and track all active GitHub projects, monitor two networked Windows computers and a Synology DSM NAS, inspect running local services and ports, and orchestrate multi-device **Google Antigravity** workflows across Windows, Android, and LAN infrastructure.
+An interactive Data Science portfolio, stakeholder demo studio, and first-principles mathematical learning environment connecting **[mohamedmartino.com](https://mohamedmartino.com/)** and **[@Martino93's GitHub Data Science repositories](https://github.com/Martino93)**.
 
-## Core Capabilities
+## Two Seamless Modes
 
-1. **GitHub Repository & Milestone Ledger**
-   - Automatically loads public repositories and supports authenticated discovery (including private repositories via a transient, never-stored GitHub Personal Access Token or local `.env` `GITHUB_TOKEN`).
-   - Track status (`In Progress`, `Running Service`, `Backlog`, `Paused`, `Completed`), priority, assigned machine, checked-out Git branch/worktree, active Antigravity surface, local port, and next milestone.
-2. **Two Windows Workstations — Power, Active Repo & Service Telemetry**
-   - Live status tracking (`Online · Active`, `On · Idle`, `Sleeping (WoL Ready)`, `Heartbeat Stale`, `Offline`) computed from real-time machine check-ins.
-   - Mint per-computer heartbeat keys (stored only as one-way SHA-256 hashes server-side) and copy a zero-dependency PowerShell script (`windows-heartbeat.ps1`) that automatically detects active Git repositories/branches, Antigravity processes, CPU/RAM/NVMe usage, and listening dev ports (`3000`, `5173`, `8000`, `8080`, `8501`, `8888`, `5432`, `11434`).
-3. **Synology DSM NAS Health & Container Console**
-   - Track mdadm RAID / Storage Pool health, Volume capacity, chassis temperature, DSM uptime, and active Container Manager (Docker) services.
-   - Ready-to-schedule `synology-heartbeat.sh` script for Synology DSM **Control Panel → Task Scheduler**.
-4. **Google Antigravity Multi-Device Field Guide & Orchestration Checklist**
-   - Actionable operational playbooks for **Google Antigravity Core** (`Orchestrator`, `Gemini Neon`, `Gemini Helium`, `/plan`, `/swarm`, `/goal`, `/teamwork`), **Antigravity Mobile on Android 14+** (Device Switcher, QR pairing, Remote Control localhost previews, live browser takeover), **Two Windows PCs** (`Enable Remote Control`, headless `agy remote-control start`, `git worktree` isolation), and **Synology LAN Architecture** (Tailscale mesh, NVMe vs. SMB storage rule, shared Postgres/Redis containers, Btrfs Git mirrors, and Wake-on-LAN).
+1. **Showcase Demo Mode** — Built for live walkthroughs, technical interviews, and executive demos:
+   - Clear decision goals, business/clinical framing, quantitative **Original → Revamped** metric lift cards, and real-time interactive visual laboratories (no static Jupyter cells or fragile local paths).
+   - Direct crosswalk connecting roles, degrees, and certifications from `mohamedmartino.com` to each interactive project studio, plus production-ready upgraded Python snippets.
+2. **First-Principles Learning Mode** — Built for deep technical mastery:
+   - **Past Code & Notebook Audit**: Pinpoints both original engineering strengths and subtle statistical pitfalls (e.g., `scaler.fit_transform(X_test)` test-set leakage, diagnostic `HbA1c` target leakage, $N=2$ TF-IDF inversion, and 2D-PCA variance collapse prior to $K$-Means).
+   - **Upgraded Techniques**: Explains every added method (Cost-Sensitive Second-Order Gradient Boosting & Bayes threshold $\tau^*$, Low-Discrepancy Halton Quasi-Monte Carlo, Quadratic Feature Lifting & Negation-Scoped Calibration, Manifold GMMs, Hybrid RRF + Read-Only AST Text-to-SQL, Corpus-Prior Sublinear TF-IDF, Target-Leakage Ablation, and FSRS Forgetting Curves + Confounder-Adjusted HC3 Panel OLS).
+   - **Mathematics Under the Hood**: Publication-grade KaTeX derivations from first principles with symbol-by-symbol legends.
+   - **Hyperparameter Decision Matrix, Self-Check Quizzes & Study Journal**: Explains algorithmic parameter choices via bias–variance geometry and persists mastered concepts and parameter experiment notes per signed-in user.
 
-## Local Setup (Zero Committed Secrets)
+## Revamped GitHub Data Science Studios Included
 
-1. Copy the safe configuration templates (actual `.env` and `firebase-applet-config.json` files are gitignored so credentials and keys are never committed):
+- `Bank-Customer-Satisfaction-Classification` — Cost-sensitive imbalanced churn detection & Precision-Recall threshold optimization
+- `BuffonsNeedle` — Short & long needle ($L \le T$ and $L > T$) measure integration & Halton Quasi-Monte Carlo
+- `Neural-Network-Classifier-Sentiment-Analysis` — Quadratic feature lifting ($\mathbb{R}^2 \to \mathbb{R}^5$) & negation-calibrated sentiment NLP
+- `MNIST-Classification` — High-dimensional Minkowski $L_p$ geometry, Random Forest variance reduction & manifold clustering
+- `ENGR296` — M.S. Capstone clinical warehouse Hybrid RAG (Reciprocal Rank Fusion), guardrailed Text-to-SQL & CS235 Breast Cancer SVD rank duality
+- `resume_matcher` — Live `mohamedmartino.com` resume vector alignment fixing the 2-document IDF paradox
+- `final-project` (+ `adc_summary_report` & `oura`) — Multi-wave CDC NHANES diabetes triage & target-leakage ablation
+- `FutureLearningHub` (+ `Project-1`, `D3-challenge` & `leaflet-challenge`) — FSRS power-law spaced-repetition forgetting curves & U.S. College Scorecard omitted-variable bias econometrics
+
+## Local Development (Zero Committed Secrets)
+
+1. Copy the safe configuration templates (`.env` and `firebase-applet-config.json` are gitignored):
    ```bash
    cp .env.example .env
    cp firebase-applet-config.example.json firebase-applet-config.json
    ```
-2. Populate `firebase-applet-config.json` with your Firebase Web App SDK configuration and named Firestore database ID.
-3. Install dependencies, build the frontend bundle, and launch the server:
+2. Install dependencies, compile the TypeScript + Vite bundle, and launch the server:
    ```bash
    npm install
    npm run build
    npm start
    ```
-4. Open `http://localhost:8080`.
-
-## Deploying Machine Heartbeat Agents
-
-1. Sign in to the Command Center and click **Initialize My 2 PCs, NAS & Repos**.
-2. Open **Windows PCs & Services** → click **Mint Key & PowerShell Script** on **Windows Workstation 01** and **Windows Workstation 02**. Save as `C:\Scripts\windows-heartbeat.ps1` and schedule every 1 minute:
-   ```powershell
-   schtasks /Create /SC MINUTE /MO 1 /TN "AntigravityHeartbeat" /TR "powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File C:\Scripts\windows-heartbeat.ps1" /F
-   ```
-3. Open **Synology NAS** → click **Mint NAS Key & DSM Script** → paste the generated script into **DSM Control Panel → Task Scheduler → Create → Scheduled Task → User-defined script** running every 1–5 minutes.
+3. Open `http://localhost:8080`.
