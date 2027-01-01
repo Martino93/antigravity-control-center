@@ -2,9 +2,30 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
+import { initializeApp as initializeAdminApp, getApps } from 'firebase-admin/app';
+import { getAuth as getAdminAuth } from 'firebase-admin/auth';
+import { getFirestore as getAdminFirestore } from 'firebase-admin/firestore';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+
+const configPath = path.join(__dirname, 'firebase-applet-config.json');
+let adminAuth = null;
+let adminDb = null;
+
+if (fs.existsSync(configPath)) {
+  try {
+    const firebaseConfig = JSON.parse(fs.readFileSync(configPath, 'utf8'));
+    const adminApp =
+      getApps().length > 0
+        ? getApps()[0]
+        : initializeAdminApp({ projectId: firebaseConfig.projectId });
+    adminAuth = getAdminAuth(adminApp);
+    adminDb = getAdminFirestore(adminApp, firebaseConfig.firestoreDatabaseId);
+  } catch (err) {
+    console.warn('Firebase Admin initialization skipped:', err);
+  }
+}
 
 const app = express();
 app.disable('x-powered-by');
@@ -12,10 +33,10 @@ app.use(express.json({ limit: '128kb' }));
 
 const DEFAULT_GITHUB_USER = (process.env.DEFAULT_GITHUB_USER || 'Martino93').trim();
 const RESUME_SITE_URL = (process.env.RESUME_SITE_URL || 'https://mohamedmartino.com').trim();
+const PORTFOLIO_OWNER_EMAIL = 'hamed.martino@gmail.com';
 const OBSIDIAN_PUBLISH_BASE =
   'https://publish-01.obsidian.md/access/bf089165de82de52576ca1e287aaefbb/site%20home';
 
-// Known data science, ML, analytics, econometrics, clinical, and visualization repositories
 const DS_REPO_NAMES = new Set([
   'engr296',
   'bank-customer-satisfaction-classification',
@@ -80,6 +101,62 @@ app.get('/api/health', (_req, res) => {
   });
 });
 
+// Public read of portfolio owner's curated hidden projects list (via Admin SDK so firestore.rules never uses allow read: if true)
+app.get('/api/portfolio/visibility', async (_req, res) => {
+  if (!adminDb) {
+    return res.json({ hiddenKeys: [] });
+  }
+  try {
+    const snap = await adminDb.collection('portfolioSettings').doc('visibility').get();
+    if (!snap.exists) {
+      return res.json({ hiddenKeys: [] });
+    }
+    const raw = snap.data()?.hiddenKeysJson || '[]';
+    const parsed = JSON.parse(raw);
+    const hiddenKeys = Array.isArray(parsed)
+      ? parsed.filter((k) => typeof k === 'string' && /^[a-zA-Z0-9._-]+$/.test(k)).slice(0, 200)
+      : [];
+    return res.json({ hiddenKeys, updatedAt: snap.data()?.updatedAt || '' });
+  } catch {
+    return res.json({ hiddenKeys: [] });
+  }
+});
+
+// Verified portfolio owner publish of curated hidden projects
+app.post('/api/portfolio/visibility', async (req, res) => {
+  if (!adminAuth || !adminDb) {
+    return res.status(503).json({ error: 'Firestore Admin unavailable in this environment.' });
+  }
+  const authHeader = req.headers.authorization || '';
+  if (!authHeader.startsWith('Bearer ')) {
+    return res.status(401).json({ error: 'Missing Bearer token.' });
+  }
+  try {
+    const decoded = await adminAuth.verifyIdToken(authHeader.slice('Bearer '.length).trim());
+    const callerEmail = String(decoded.email || '').toLowerCase();
+    if (!decoded.email_verified || callerEmail !== PORTFOLIO_OWNER_EMAIL) {
+      return res.status(403).json({ error: 'Only the verified portfolio owner can update public portfolio visibility.' });
+    }
+
+    const incoming = Array.isArray(req.body?.hiddenKeys) ? req.body.hiddenKeys : [];
+    const sanitized = incoming
+      .filter((k) => typeof k === 'string' && /^[a-zA-Z0-9._-]+$/.test(k))
+      .map((k) => k.slice(0, 140))
+      .slice(0, 200);
+
+    const nowIso = new Date().toISOString();
+    await adminDb.collection('portfolioSettings').doc('visibility').set({
+      ownerEmail: callerEmail,
+      hiddenKeysJson: JSON.stringify(Array.from(new Set(sanitized))).slice(0, 8000),
+      updatedAt: nowIso,
+    });
+
+    return res.json({ ok: true, hiddenKeys: sanitized, updatedAt: nowIso });
+  } catch {
+    return res.status(401).json({ error: 'Invalid or expired authentication token.' });
+  }
+});
+
 // Public GitHub Data Science repository discovery
 app.get('/api/github/repos', async (req, res) => {
   const username = clampString(req.query.username || DEFAULT_GITHUB_USER, 60, DEFAULT_GITHUB_USER);
@@ -99,7 +176,7 @@ app.get('/api/github/repos', async (req, res) => {
       {
         headers: {
           Accept: 'application/vnd.github+json',
-          'User-Agent': 'Martino-Data-Science-Studio/2.0',
+          'User-Agent': 'Martino-Data-Science-Studio/2.1',
         },
       }
     );
@@ -125,7 +202,7 @@ app.get('/api/github/repos', async (req, res) => {
   }
 });
 
-// Live resume & portfolio markdown sync from mohamedmartino.com (Obsidian Publish source)
+// Live resume & portfolio markdown sync from mohamedmartino.com
 app.get('/api/resume', async (req, res) => {
   if (resumeCache && Date.now() - resumeCache.fetchedAt < CACHE_TTL_MS && req.query.refresh !== '1') {
     return res.json({ ...resumeCache.payload, source: 'cache' });

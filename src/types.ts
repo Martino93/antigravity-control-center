@@ -56,6 +56,8 @@ export type LabKind =
   | 'neural_boundary_sentiment'
   | 'mnist_minkowski'
   | 'clinical_svd_rag'
+  | 'cs235_phase1_supervised_svd'
+  | 'cs235_phase2_spectral_isolation'
   | 'resume_vector_matcher'
   | 'nhanes_leakage_triage'
   | 'education_forgetting_ols';
@@ -63,6 +65,8 @@ export type LabKind =
 export interface DSProjectStudio {
   slug: string;
   repoName: string;
+  sourcePlatform?: 'github' | 'colab' | 'github_and_colab';
+  colabUrl?: string;
   relatedRepos?: string[];
   repoUrl: string;
   notebookPath: string;
@@ -132,5 +136,14 @@ export interface StudyNoteRecord {
   content: string;
   parameterSnapshot: string;
   createdAt: string;
+  updatedAt: string;
+}
+
+export interface HiddenProjectRecord {
+  id: string;
+  ownerId: string;
+  targetKey: string;
+  targetType: 'studio' | 'repo';
+  hidden: boolean;
   updatedAt: string;
 }

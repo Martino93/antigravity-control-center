@@ -18,6 +18,17 @@ rules_version = '2';
 //    parameterSnapshot: string (required, 0..1200),
 //    createdAt: string (required, immutable, 1..64),
 //    updatedAt: string (required, 1..64).
+// 3. Collection hiddenProjects (ID: {hiddenId}) -> fields:
+//    ownerId: string (required, immutable, 1..128),
+//    targetKey: string (required, immutable, 1..140, ^[a-zA-Z0-9._-]+$),
+//    targetType: string enum ['studio','repo'] (required, immutable),
+//    hidden: bool (required),
+//    updatedAt: string (required, 1..64).
+// 4. Collection portfolioSettings (ID: {settingId}) -> fields:
+//    ownerEmail: string (required, 1..254),
+//    hiddenKeysJson: string (required, 2..8000),
+//    updatedAt: string (required, 1..64).
+//    Managed exclusively server-side via Firebase Admin SDK in server.js; all direct client access denied.
 // Note: Legacy LAN/device collections are intentionally omitted and closed under default-deny.
 //
 // Access Matrix:
@@ -29,6 +40,12 @@ rules_version = '2';
 //   get/list/delete: authenticated owner only (resource.data.ownerId == request.auth.uid);
 //   create: authenticated owner (request.resource.data.ownerId == request.auth.uid) + isValidStudyNote;
 //   update: authenticated owner + immutable ['ownerId', 'projectSlug', 'createdAt'] + isValidStudyNote.
+// - hiddenProjects/{hiddenId}:
+//   get/list/delete: authenticated owner only (resource.data.ownerId == request.auth.uid);
+//   create: authenticated owner (request.resource.data.ownerId == request.auth.uid) + isValidHiddenProject;
+//   update: authenticated owner + immutable ['ownerId', 'targetKey', 'targetType'] + isValidHiddenProject.
+// - portfolioSettings/{settingId}:
+//   get/list/create/update/delete: denied to all direct clients (if false); read/written solely by server.js via firebase-admin.
 
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -92,6 +109,23 @@ service cloud.firestore {
         && data.updatedAt is string && data.updatedAt.size() >= 1 && data.updatedAt.size() <= 64;
     }
 
+    function isValidHiddenProject(data) {
+      let allowed = [
+        'ownerId',
+        'targetKey',
+        'targetType',
+        'hidden',
+        'updatedAt'
+      ];
+      return hasRequiredFields(allowed)
+        && hasOnlyAllowedFields(allowed)
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && data.targetKey is string && data.targetKey.size() >= 1 && data.targetKey.size() <= 140 && data.targetKey.matches("^[a-zA-Z0-9._-]+$")
+        && data.targetType in ['studio', 'repo']
+        && data.hidden is bool
+        && data.updatedAt is string && data.updatedAt.size() >= 1 && data.updatedAt.size() <= 64;
+    }
+
     match /conceptMastery/{masteryId} {
       allow get, list: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
       allow create: if isAuthenticated()
@@ -114,6 +148,22 @@ service cloud.firestore {
         && areImmutableFieldsUnchanged(['ownerId', 'projectSlug', 'createdAt'])
         && isValidStudyNote(request.resource.data);
       allow delete: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+    }
+
+    match /hiddenProjects/{hiddenId} {
+      allow get, list: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+      allow create: if isAuthenticated()
+        && request.resource.data.ownerId == request.auth.uid
+        && isValidHiddenProject(request.resource.data);
+      allow update: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid
+        && areImmutableFieldsUnchanged(['ownerId', 'targetKey', 'targetType'])
+        && isValidHiddenProject(request.resource.data);
+      allow delete: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+    }
+
+    match /portfolioSettings/{settingId} {
+      allow get, list, create, update, delete: if false;
     }
   }
 }

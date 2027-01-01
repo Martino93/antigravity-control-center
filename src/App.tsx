@@ -17,6 +17,8 @@ import {
   Code2,
   Copy,
   ExternalLink,
+  Eye,
+  EyeOff,
   FileText,
   FolderGit2,
   GraduationCap,
@@ -44,6 +46,7 @@ import {
 import {
   ConceptMasteryRecord,
   GitHubCatalogRepo,
+  HiddenProjectRecord,
   PrimaryView,
   StudioMode,
   StudyNoteRecord,
@@ -63,6 +66,8 @@ interface LiveResumeSyncState {
   source: string;
 }
 
+const PORTFOLIO_OWNER_EMAIL = 'hamed.martino@gmail.com';
+
 export default function App() {
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState<boolean>(false);
@@ -77,6 +82,12 @@ export default function App() {
   const [showPythonCode, setShowPythonCode] = useState<boolean>(false);
   const [showRawResumeMd, setShowRawResumeMd] = useState<boolean>(false);
 
+  // Project Visibility / Hide Controls
+  const [publicHiddenKeys, setPublicHiddenKeys] = useState<string[]>([]);
+  const [userHiddenRecords, setUserHiddenRecords] = useState<HiddenProjectRecord[]>([]);
+  const [revealHiddenInUi, setRevealHiddenInUi] = useState<boolean>(false);
+  const [showVisibilityModal, setShowVisibilityModal] = useState<boolean>(false);
+
   // Live GitHub & mohamedmartino.com sync state
   const [catalogRepos, setCatalogRepos] = useState<GitHubCatalogRepo[]>([]);
   const [onlyDsCatalog, setOnlyDsCatalog] = useState<boolean>(true);
@@ -88,7 +99,7 @@ export default function App() {
   const [masteryRecords, setMasteryRecords] = useState<ConceptMasteryRecord[]>([]);
   const [studyNotes, setStudyNotes] = useState<StudyNoteRecord[]>([]);
 
-  // Interactive self-check quiz state (immediate client feedback + saveable mastery to Firestore)
+  // Interactive self-check quiz state
   const [quizSelections, setQuizSelections] = useState<Record<string, number>>({});
   const [activeLabSnapshot, setActiveLabSnapshot] = useState<string>('{}');
 
@@ -107,13 +118,14 @@ export default function App() {
     normalizeLocalhostOrigin();
   }, []);
 
-  const fetchLiveGitHubAndResume = useCallback(async (forceRefresh = false) => {
+  const fetchLiveGitHubResumeAndVisibility = useCallback(async (forceRefresh = false) => {
     setLoadingRepos(true);
     try {
       const qs = forceRefresh ? '?refresh=1' : '';
-      const [ghRes, resRes] = await Promise.all([
+      const [ghRes, resRes, visRes] = await Promise.all([
         fetch(`/api/github/repos${qs}`),
         fetch(`/api/resume${qs}`),
+        fetch('/api/portfolio/visibility'),
       ]);
       if (ghRes.ok) {
         const ghData = await ghRes.json();
@@ -130,27 +142,36 @@ export default function App() {
           source: rData.source || 'fallback',
         });
       }
+      if (visRes.ok) {
+        const vData = await visRes.json();
+        if (Array.isArray(vData.hiddenKeys)) {
+          setPublicHiddenKeys(vData.hiddenKeys);
+        }
+      }
     } catch {
-      // Keep built-in verified dataset seamlessly if offline
+      // Graceful offline fallback
     } finally {
       setLoadingRepos(false);
     }
   }, []);
 
   useEffect(() => {
-    fetchLiveGitHubAndResume(false);
-  }, [fetchLiveGitHubAndResume]);
+    fetchLiveGitHubResumeAndVisibility(false);
+  }, [fetchLiveGitHubResumeAndVisibility]);
 
   // Scoped Firestore listeners strictly inside onAuthStateChanged
   useEffect(() => {
     let unsubMastery: (() => void) | null = null;
     let unsubNotes: (() => void) | null = null;
+    let unsubHidden: (() => void) | null = null;
 
     const cleanup = () => {
       unsubMastery?.();
       unsubNotes?.();
+      unsubHidden?.();
       unsubMastery = null;
       unsubNotes = null;
+      unsubHidden = null;
     };
 
     const unsubAuth = onAuthStateChanged(auth, (currentUser) => {
@@ -161,6 +182,7 @@ export default function App() {
       if (!currentUser) {
         setMasteryRecords([]);
         setStudyNotes([]);
+        setUserHiddenRecords([]);
         return;
       }
 
@@ -197,6 +219,23 @@ export default function App() {
         },
         (err) => handleFirestoreError(err, OperationType.LIST, 'studyNotes')
       );
+
+      const hiddenQ = query(
+        collection(db, 'hiddenProjects'),
+        where('ownerId', '==', currentUser.uid)
+      );
+      unsubHidden = onSnapshot(
+        hiddenQ,
+        (snap) => {
+          setUserHiddenRecords(
+            snap.docs.map((d) => ({
+              id: d.id,
+              ...(d.data() as Omit<HiddenProjectRecord, 'id'>),
+            }))
+          );
+        },
+        (err) => handleFirestoreError(err, OperationType.LIST, 'hiddenProjects')
+      );
     });
 
     return () => {
@@ -204,6 +243,122 @@ export default function App() {
       unsubAuth();
     };
   }, []);
+
+  // Effective set of hidden keys (signed-in user's preferences, or owner's public visibility list for visitors)
+  const hiddenKeySet = useMemo(() => {
+    if (user) {
+      return new Set(
+        userHiddenRecords.filter((r) => r.hidden).map((r) => `${r.targetType}_${r.targetKey}`)
+      );
+    }
+    return new Set(publicHiddenKeys);
+  }, [user, userHiddenRecords, publicHiddenKeys]);
+
+  const isStudioHidden = useCallback(
+    (slug: string) => hiddenKeySet.has(`studio_${slug}`),
+    [hiddenKeySet]
+  );
+
+  const isRepoHidden = useCallback(
+    (repoName: string) => hiddenKeySet.has(`repo_${repoName}`),
+    [hiddenKeySet]
+  );
+
+  const visibleStudios = useMemo(
+    () =>
+      revealHiddenInUi
+        ? DS_PROJECT_STUDIOS
+        : DS_PROJECT_STUDIOS.filter((s) => !isStudioHidden(s.slug)),
+    [revealHiddenInUi, isStudioHidden]
+  );
+
+  // If the currently selected studio gets hidden while revealHiddenInUi is false, smoothly switch to first visible studio
+  useEffect(() => {
+    if (!revealHiddenInUi && isStudioHidden(selectedSlug)) {
+      const firstVisible = DS_PROJECT_STUDIOS.find((s) => !isStudioHidden(s.slug));
+      if (firstVisible) {
+        setSelectedSlug(firstVisible.slug);
+      }
+    }
+  }, [revealHiddenInUi, isStudioHidden, selectedSlug]);
+
+  const syncPublicPortfolioVisibility = async (activeUser: User, nextHiddenKeys: string[]) => {
+    if (String(activeUser.email || '').toLowerCase() !== PORTFOLIO_OWNER_EMAIL) return;
+    try {
+      const idToken = await activeUser.getIdToken();
+      const res = await fetch('/api/portfolio/visibility', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${idToken}`,
+        },
+        body: JSON.stringify({ hiddenKeys: nextHiddenKeys }),
+      });
+      if (res.ok) {
+        setPublicHiddenKeys(nextHiddenKeys);
+      }
+    } catch {
+      // Non-fatal; Firestore preference is already persisted
+    }
+  };
+
+  const handleToggleProjectHidden = async (
+    targetType: 'studio' | 'repo',
+    targetKey: string,
+    labelForNotice: string
+  ) => {
+    setErrorMsg('');
+    const compositeKey = `${targetType}_${targetKey}`;
+    setBusyKey(`hide-${compositeKey}`);
+    try {
+      const activeUser = await ensureSignedInWithGoogle();
+      const safeKey = targetKey.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 140);
+      const docId = `${activeUser.uid.slice(0, 10)}_${targetType}_${safeKey}`.replace(
+        /[^a-zA-Z0-9._-]/g,
+        '_'
+      );
+
+      const currentlyHidden = hiddenKeySet.has(compositeKey);
+      // Prevent hiding every single studio simultaneously without keeping at least 1 visible
+      if (
+        !currentlyHidden &&
+        targetType === 'studio' &&
+        DS_PROJECT_STUDIOS.filter((s) => !isStudioHidden(s.slug)).length <= 1
+      ) {
+        setBannerMsg('Keep at least one project studio visible on your portfolio.');
+        return;
+      }
+
+      const nextHidden = !currentlyHidden;
+      await setDoc(doc(db, 'hiddenProjects', docId), {
+        ownerId: activeUser.uid,
+        targetKey: safeKey,
+        targetType,
+        hidden: nextHidden,
+        updatedAt: new Date().toISOString(),
+      });
+
+      const updatedSet = new Set(hiddenKeySet);
+      if (nextHidden) updatedSet.add(compositeKey);
+      else updatedSet.delete(compositeKey);
+
+      await syncPublicPortfolioVisibility(activeUser, Array.from(updatedSet));
+      setBannerMsg(
+        nextHidden
+          ? `Hid "${labelForNotice}" from portfolio view. Click "Manage Hidden" anytime to restore it.`
+          : `Restored "${labelForNotice}" to visible portfolio.`
+      );
+    } catch (err) {
+      if (String(err).includes('Missing or insufficient permissions')) {
+        handleFirestoreError(err, OperationType.WRITE, 'hiddenProjects');
+      }
+      setErrorMsg(
+        err instanceof Error ? err.message : 'Sign in with Google to customize visible projects.'
+      );
+    } finally {
+      setBusyKey('');
+    }
+  };
 
   const handleSignIn = async () => {
     setErrorMsg('');
@@ -315,11 +470,17 @@ export default function App() {
   };
 
   const activeStudio = useMemo(
-    () => DS_PROJECT_STUDIOS.find((p) => p.slug === selectedSlug) || DS_PROJECT_STUDIOS[0],
-    [selectedSlug]
+    () =>
+      DS_PROJECT_STUDIOS.find((p) => p.slug === selectedSlug) ||
+      visibleStudios[0] ||
+      DS_PROJECT_STUDIOS[0],
+    [selectedSlug, visibleStudios]
   );
 
   const openStudioBySlug = (slug: string, forceMode?: StudioMode) => {
+    if (isStudioHidden(slug)) {
+      setRevealHiddenInUi(true);
+    }
     setSelectedSlug(slug);
     setPrimaryView('studio');
     if (forceMode) setStudioMode(forceMode);
@@ -337,9 +498,13 @@ export default function App() {
     [masteryRecords]
   );
 
+  const totalHiddenCount = hiddenKeySet.size;
+  const hiddenStudiosCount = DS_PROJECT_STUDIOS.filter((s) => isStudioHidden(s.slug)).length;
+
   const filteredCatalog = useMemo(() => {
     const q = catalogSearch.trim().toLowerCase();
     return catalogRepos.filter((r) => {
+      if (!revealHiddenInUi && isRepoHidden(r.repoName)) return false;
       if (onlyDsCatalog && !r.isDataScience) return false;
       if (!q) return true;
       return (
@@ -348,7 +513,7 @@ export default function App() {
         r.language.toLowerCase().includes(q)
       );
     });
-  }, [catalogRepos, onlyDsCatalog, catalogSearch]);
+  }, [catalogRepos, revealHiddenInUi, isRepoHidden, onlyDsCatalog, catalogSearch]);
 
   return (
     <div className="app-shell">
@@ -358,22 +523,22 @@ export default function App() {
           <div className="brand-kicker">
             <span>MOHAMED MARTINO · M.S. DATA SCIENCE (UC RIVERSIDE)</span>
             <span>·</span>
-            <span>ROSEVILLE, CA</span>
+            <span>GITHUB + GOOGLE COLAB + RESUME STUDIO</span>
           </div>
           <h1 className="brand-title">
             Data Science Demo Studio &amp; First-Principles Learning Lab
           </h1>
           <p className="brand-subtitle">
-            Revamped interactive demos across your GitHub Data Science portfolio, connected to your{' '}
+            Interactive machine learning demos across your GitHub &amp; CS235 Google Colab
+            notebooks, connected to{' '}
             <a href={MOHAMED_RESUME.websiteUrl} target="_blank" rel="noopener noreferrer">
               mohamedmartino.com
             </a>{' '}
-            resume—with instant toggling between stakeholder demos and first-principles mathematics.
+            with instant toggling between stakeholder demos and first-principles mathematics.
           </p>
         </div>
 
         <div className="header-controls">
-          {/* Centerpiece Mode Toggle */}
           <div className="mode-toggle-track" role="group" aria-label="Experience Mode Switcher">
             <button
               id="btn-mode-demo"
@@ -395,6 +560,17 @@ export default function App() {
             </button>
           </div>
 
+          <button
+            id="btn-manage-visibility"
+            type="button"
+            className="btn btn-sm"
+            onClick={() => setShowVisibilityModal(true)}
+            title="Choose which projects and repos are visible or hidden"
+          >
+            <Eye size={14} />
+            Manage Projects{totalHiddenCount > 0 ? ` (${totalHiddenCount} Hidden)` : ''}
+          </button>
+
           {authReady && user ? (
             <div className="user-chip">
               <span>{user.email || user.displayName}</span>
@@ -414,10 +590,10 @@ export default function App() {
               type="button"
               className="btn"
               onClick={handleSignIn}
-              title="Sign in to save mastery progress & personal study notes"
+              title="Sign in to customize hidden projects and save study progress"
             >
               <LogIn size={14} />
-              Sign in to Save Progress
+              Sign in
             </button>
           )}
         </div>
@@ -434,7 +610,9 @@ export default function App() {
           >
             <Sparkles size={15} />
             Interactive Project Studios
-            <span className="tab-count">{DS_PROJECT_STUDIOS.length}</span>
+            <span className="tab-count">
+              {DS_PROJECT_STUDIOS.length - hiddenStudiosCount}
+            </span>
           </button>
           <button
             id="nav-tab-resume"
@@ -457,10 +635,8 @@ export default function App() {
             onClick={() => setPrimaryView('catalog')}
           >
             <FolderGit2 size={15} />
-            GitHub DS Repository Index
-            <span className="tab-count">
-              {catalogRepos.filter((r) => r.isDataScience).length || 14}
-            </span>
+            GitHub &amp; Colab Index
+            <span className="tab-count">{filteredCatalog.length || 14}</span>
           </button>
         </nav>
 
@@ -501,7 +677,7 @@ export default function App() {
         <div className="banner" role="status">
           <span>
             Google OAuth popups can be restricted inside embedded preview frames. Open in a full
-            browser tab to sign in and persist your learning notes:
+            browser tab to sign in and customize hidden projects:
           </span>
           <a
             href={getStandaloneBrowserUrl()}
@@ -538,45 +714,83 @@ export default function App() {
       {/* ===================================================================== */}
       {primaryView === 'studio' && (
         <div className="studio-workspace">
-          {/* Left Rail: All 8 Revamped Data Science Studios */}
+          {/* Left Rail: Interactive Project Studios + Inline Hide Controls */}
           <aside className="project-rail" aria-label="Revamped Data Science Projects">
-            <div className="rail-heading">Revamped GitHub DS Studios</div>
-            {DS_PROJECT_STUDIOS.map((proj) => {
-              const mastered = masteredCountForStudio(proj.slug);
-              return (
+            <div className="rail-header-row">
+              <span className="rail-heading">GitHub &amp; Colab Studios</span>
+              {hiddenStudiosCount > 0 && (
                 <button
-                  key={proj.slug}
-                  id={`rail-btn-${proj.slug}`}
                   type="button"
-                  className={`rail-item ${proj.slug === activeStudio.slug ? 'active' : ''}`}
-                  onClick={() => {
-                    setSelectedSlug(proj.slug);
-                    setShowPythonCode(false);
-                  }}
+                  className="btn btn-ghost btn-sm"
+                  style={{ padding: '2px 7px', fontSize: '0.7rem' }}
+                  onClick={() => setRevealHiddenInUi((v) => !v)}
                 >
-                  <div className="rail-domain">
-                    <span>{proj.domainTag}</span>
-                    {mastered > 0 && (
-                      <span style={{ color: 'var(--accent-emerald)' }}>
-                        ✓ {mastered}/{proj.checkpoints.length}
-                      </span>
-                    )}
-                  </div>
-                  <div className="rail-repo">{proj.repoName}</div>
-                  <div className="rail-sub">{proj.eraLabel}</div>
+                  {revealHiddenInUi ? 'Hide Muted' : `Show Hidden (${hiddenStudiosCount})`}
                 </button>
+              )}
+            </div>
+
+            {visibleStudios.map((proj) => {
+              const mastered = masteredCountForStudio(proj.slug);
+              const hidden = isStudioHidden(proj.slug);
+              return (
+                <div
+                  key={proj.slug}
+                  className={`rail-item-wrap ${proj.slug === activeStudio.slug ? 'active' : ''} ${
+                    hidden ? 'is-hidden' : ''
+                  }`}
+                >
+                  <button
+                    id={`rail-btn-${proj.slug}`}
+                    type="button"
+                    className="rail-item"
+                    onClick={() => {
+                      setSelectedSlug(proj.slug);
+                      setShowPythonCode(false);
+                    }}
+                  >
+                    <div className="rail-domain">
+                      <span>{proj.domainTag}</span>
+                      {mastered > 0 && (
+                        <span style={{ color: 'var(--accent-emerald)' }}>
+                          ✓ {mastered}/{proj.checkpoints.length}
+                        </span>
+                      )}
+                    </div>
+                    <div className="rail-repo">
+                      <span>{proj.repoName}</span>
+                      {proj.colabUrl && <span className="colab-pill">Colab</span>}
+                      {hidden && <span className="colab-pill">Hidden</span>}
+                    </div>
+                    <div className="rail-sub">{proj.eraLabel}</div>
+                  </button>
+
+                  <div className="rail-hide-cell">
+                    <button
+                      type="button"
+                      className="icon-btn"
+                      disabled={busyKey === `hide-studio_${proj.slug}`}
+                      title={hidden ? `Show ${proj.repoName}` : `Hide ${proj.repoName}`}
+                      aria-label={hidden ? `Show ${proj.repoName}` : `Hide ${proj.repoName}`}
+                      onClick={() =>
+                        handleToggleProjectHidden('studio', proj.slug, proj.repoName)
+                      }
+                    >
+                      {hidden ? <Eye size={13} /> : <EyeOff size={13} />}
+                    </button>
+                  </div>
+                </div>
               );
             })}
           </aside>
 
           {/* Main Project Studio Stage */}
           <main className="studio-stage">
-            {/* Project Executive / Goal Header */}
             <section className="panel hero-brief">
               <div className="hero-meta-row">
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
                   <span className="mono-tag">{activeStudio.domainTag}</span>
-                  <span className="mono-tag">Notebook: {activeStudio.notebookPath}</span>
+                  <span className="mono-tag">{activeStudio.notebookPath}</span>
                   {activeStudio.relatedRepos && activeStudio.relatedRepos.length > 0 && (
                     <span className="mono-tag">
                       + Lineage: {activeStudio.relatedRepos.join(', ')}
@@ -584,7 +798,18 @@ export default function App() {
                   )}
                 </div>
 
-                <div style={{ display: 'flex', gap: 8 }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                  {activeStudio.colabUrl && (
+                    <a
+                      href={activeStudio.colabUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn btn-teal btn-sm"
+                    >
+                      Open in Google Colab
+                      <ExternalLink size={12} />
+                    </a>
+                  )}
                   <a
                     href={activeStudio.repoUrl}
                     target="_blank"
@@ -592,9 +817,33 @@ export default function App() {
                     className="btn btn-sm"
                   >
                     <FolderGit2 size={14} />
-                    Original GitHub Repo
+                    GitHub Repo
                     <ExternalLink size={12} />
                   </a>
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-sm"
+                    disabled={busyKey === `hide-studio_${activeStudio.slug}`}
+                    onClick={() =>
+                      handleToggleProjectHidden(
+                        'studio',
+                        activeStudio.slug,
+                        activeStudio.repoName
+                      )
+                    }
+                  >
+                    {isStudioHidden(activeStudio.slug) ? (
+                      <>
+                        <Eye size={14} />
+                        Unhide Project
+                      </>
+                    ) : (
+                      <>
+                        <EyeOff size={14} />
+                        Hide Project
+                      </>
+                    )}
+                  </button>
                   <button
                     type="button"
                     className="btn btn-sm"
@@ -605,12 +854,12 @@ export default function App() {
                     {studioMode === 'demo' ? (
                       <>
                         <Sigma size={14} />
-                        Switch to Learning Mode
+                        Learning Mode
                       </>
                     ) : (
                       <>
                         <Play size={14} />
-                        Switch to Demo Mode
+                        Demo Mode
                       </>
                     )}
                   </button>
@@ -637,7 +886,6 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Quantitative Before -> After Metrics */}
               <div className="metrics-comparison-grid">
                 {activeStudio.metrics.map((m) => (
                   <div key={m.metric} className="metric-compare-tile">
@@ -653,7 +901,7 @@ export default function App() {
               </div>
             </section>
 
-            {/* Interactive Visual Simulator (Always Live in Both Demo & Learning Modes!) */}
+            {/* Interactive Visual Simulator */}
             <section className="panel">
               <div className="panel-header">
                 <div>
@@ -663,8 +911,8 @@ export default function App() {
                   </h3>
                   <p className="panel-desc">
                     {studioMode === 'demo'
-                      ? 'Demo-ready interactive laboratory: toggle Original vs. Revamped pipelines and adjust live thresholds, ratios, and inputs.'
-                      : 'Experiment with the sliders below while reading the derivations to feel how each parameter reshapes the geometry and loss surface.'}
+                      ? 'Demo-ready interactive laboratory: toggle Original vs. Revamped pipelines and adjust live thresholds, kernels, and inputs.'
+                      : 'Experiment with the controls below while reading the derivations to watch how each parameter reshapes the geometry and objective.'}
                   </p>
                 </div>
                 <button
@@ -715,7 +963,7 @@ export default function App() {
               </div>
             </section>
 
-            {/* DEMO MODE SUMMARY FOOTER: Career Alignment + One-Click Deep Dive Prompt */}
+            {/* DEMO MODE SUMMARY FOOTER */}
             {studioMode === 'demo' && (
               <section className="panel">
                 <div className="panel-header">
@@ -725,7 +973,7 @@ export default function App() {
                       Resume Alignment &amp; Technical Upgrade Highlights
                     </h3>
                     <p className="panel-desc">
-                      How this revamped repository connects to your professional track record on
+                      How this project connects to your professional track record on
                       mohamedmartino.com.
                     </p>
                   </div>
@@ -764,12 +1012,9 @@ export default function App() {
               </section>
             )}
 
-            {/* =============================================================== */}
-            {/* LEARNING MODE: 4 DEEP-DIVE FIRST-PRINCIPLES MODULES             */}
-            {/* =============================================================== */}
+            {/* LEARNING MODE: 5 FIRST-PRINCIPLES MODULES */}
             {studioMode === 'learning' && (
               <>
-                {/* MODULE 1: WHAT YOU DID IN THE PAST (NOTEBOOK & CODE AUDIT) */}
                 <section className="panel">
                   <div className="panel-header">
                     <div>
@@ -778,8 +1023,8 @@ export default function App() {
                         1. What You Built Originally — Past Code &amp; Notebook Audit
                       </h3>
                       <p className="panel-desc">
-                        Line-by-line review of your original repository ({activeStudio.notebookPath}
-                        ): what worked well and what subtle mathematical traps held the score back.
+                        Cell-by-cell review of {activeStudio.notebookPath}: celebrating original
+                        strengths and diagnosing subtle statistical bottlenecks.
                       </p>
                     </div>
                   </div>
@@ -811,7 +1056,6 @@ export default function App() {
                   </div>
                 </section>
 
-                {/* MODULE 2: NEW TECHNIQUES ADDED & WHY THEY IMPROVE THE GOAL */}
                 <section className="panel">
                   <div className="panel-header">
                     <div>
@@ -820,8 +1064,8 @@ export default function App() {
                         2. New Techniques Added to Upgrade the Analysis &amp; Outcome
                       </h3>
                       <p className="panel-desc">
-                        Modern statistical and algorithmic upgrades introduced in this revamp and
-                        the exact mechanism behind their performance lift.
+                        Algorithmic upgrades introduced in this revamp and the mechanism behind
+                        their performance lift.
                       </p>
                     </div>
                   </div>
@@ -849,7 +1093,6 @@ export default function App() {
                   </div>
                 </section>
 
-                {/* MODULE 3: MATHEMATICS UNDER THE HOOD (FROM FIRST PRINCIPLES) */}
                 <section className="panel">
                   <div className="panel-header">
                     <div>
@@ -890,7 +1133,6 @@ export default function App() {
                   </div>
                 </section>
 
-                {/* MODULE 4: PARAMETER SELECTION DECISIONS & BIAS-VARIANCE RATIONALE */}
                 <section className="panel">
                   <div className="panel-header">
                     <div>
@@ -910,7 +1152,7 @@ export default function App() {
                         <tr>
                           <th>Algorithm</th>
                           <th>Parameter</th>
-                          <th>Original Repo</th>
+                          <th>Original Notebook</th>
                           <th>Revamped Choice</th>
                           <th>Mathematical Role</th>
                           <th>Bias–Variance Tradeoff</th>
@@ -942,7 +1184,6 @@ export default function App() {
                   </div>
                 </section>
 
-                {/* MODULE 5: INTERACTIVE MASTERY CHECKPOINTS & PERSONAL STUDY JOURNAL */}
                 <section className="panel">
                   <div className="panel-header">
                     <div>
@@ -1016,7 +1257,7 @@ export default function App() {
                                 style={{
                                   color: isCorrect
                                     ? 'var(--accent-emerald)'
-                                    : 'var(--accent-amber)',
+                                    : 'var(--accent-primary)',
                                 }}
                               >
                                 {isCorrect ? 'Exact! ' : 'Review Derivation: '}
@@ -1028,7 +1269,6 @@ export default function App() {
                       );
                     })}
 
-                    {/* Personal Study Notes & Experiment Snapshot Form */}
                     <form
                       onSubmit={handleSaveStudyNote}
                       className="audit-row"
@@ -1049,7 +1289,7 @@ export default function App() {
                         <input
                           type="text"
                           className="input"
-                          placeholder="Note title (e.g., Why N=2 IDF penalized shared skills)"
+                          placeholder="Note title (e.g., Why L_sym fixed sigma=0.1 singleton cuts)"
                           maxLength={160}
                           required
                           value={noteTitle}
@@ -1146,15 +1386,14 @@ export default function App() {
                     <a href={MOHAMED_RESUME.websiteUrl} target="_blank" rel="noopener noreferrer">
                       mohamedmartino.com
                     </a>{' '}
-                    — every role links directly to interactive Data Science demos built from your
-                    repositories.
+                    — every role links directly to visible interactive Data Science demos.
                   </p>
                 </div>
                 <div style={{ display: 'flex', gap: 8 }}>
                   <button
                     type="button"
                     className="btn btn-sm"
-                    onClick={() => fetchLiveGitHubAndResume(true)}
+                    onClick={() => fetchLiveGitHubResumeAndVisibility(true)}
                   >
                     <RefreshCw size={13} />
                     Refresh Live Site
@@ -1199,21 +1438,23 @@ export default function App() {
                       ))}
                     </ul>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                      {exp.linkedProjectSlugs.map((slug) => {
-                        const proj = DS_PROJECT_STUDIOS.find((p) => p.slug === slug);
-                        if (!proj) return null;
-                        return (
-                          <button
-                            key={slug}
-                            type="button"
-                            className="btn btn-ghost btn-sm"
-                            onClick={() => openStudioBySlug(slug)}
-                          >
-                            <Play size={12} />
-                            Demo: {proj.repoName}
-                          </button>
-                        );
-                      })}
+                      {exp.linkedProjectSlugs
+                        .filter((slug) => revealHiddenInUi || !isStudioHidden(slug))
+                        .map((slug) => {
+                          const proj = DS_PROJECT_STUDIOS.find((p) => p.slug === slug);
+                          if (!proj) return null;
+                          return (
+                            <button
+                              key={slug}
+                              type="button"
+                              className="btn btn-ghost btn-sm"
+                              onClick={() => openStudioBySlug(slug)}
+                            >
+                              <Play size={12} />
+                              Demo: {proj.repoName}
+                            </button>
+                          );
+                        })}
                     </div>
                   </div>
                 ))}
@@ -1253,7 +1494,7 @@ export default function App() {
                 {MOHAMED_RESUME.education.map((edu) => (
                   <div key={edu.degree} className="timeline-item">
                     <strong style={{ display: 'block', fontSize: '0.94rem' }}>{edu.degree}</strong>
-                    <div style={{ fontSize: '0.84rem', color: 'var(--accent-amber)' }}>
+                    <div style={{ fontSize: '0.84rem', color: 'var(--accent-primary)' }}>
                       {edu.institution} ({edu.period})
                     </div>
                     <p
@@ -1266,19 +1507,21 @@ export default function App() {
                       {edu.focus}
                     </p>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
-                      {edu.linkedProjectSlugs.map((slug) => {
-                        const proj = DS_PROJECT_STUDIOS.find((p) => p.slug === slug);
-                        return proj ? (
-                          <button
-                            key={slug}
-                            type="button"
-                            className="btn btn-ghost btn-sm"
-                            onClick={() => openStudioBySlug(slug)}
-                          >
-                            {proj.repoName} →
-                          </button>
-                        ) : null;
-                      })}
+                      {edu.linkedProjectSlugs
+                        .filter((slug) => revealHiddenInUi || !isStudioHidden(slug))
+                        .map((slug) => {
+                          const proj = DS_PROJECT_STUDIOS.find((p) => p.slug === slug);
+                          return proj ? (
+                            <button
+                              key={slug}
+                              type="button"
+                              className="btn btn-ghost btn-sm"
+                              onClick={() => openStudioBySlug(slug)}
+                            >
+                              {proj.repoName} →
+                            </button>
+                          ) : null;
+                        })}
                     </div>
                   </div>
                 ))}
@@ -1338,10 +1581,91 @@ export default function App() {
       )}
 
       {/* ===================================================================== */}
-      {/* VIEW 3: GITHUB DATA SCIENCE REPOSITORY CATALOG                        */}
+      {/* VIEW 3: GITHUB & GOOGLE COLAB DATA SCIENCE REPOSITORY CATALOG         */}
       {/* ===================================================================== */}
       {primaryView === 'catalog' && (
         <div className="studio-stage" style={{ marginTop: 18 }}>
+          {/* Google Colab Notebooks Section */}
+          <section className="panel">
+            <div className="panel-header">
+              <div>
+                <h2 className="panel-title">
+                  <Sparkles size={18} />
+                  Connected Google Colab Data Mining Notebooks (CS235)
+                </h2>
+                <p className="panel-desc">
+                  Google Colab notebooks discovered in Google Drive and transformed into
+                  interactive first-principles studios.
+                </p>
+              </div>
+            </div>
+            <div className="table-wrap">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>Google Colab Notebook</th>
+                    <th>Algorithms Implemented From Scratch</th>
+                    <th>Actions &amp; Visibility</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {DS_PROJECT_STUDIOS.filter(
+                    (s) => s.colabUrl && (revealHiddenInUi || !isStudioHidden(s.slug))
+                  ).map((studio) => {
+                    const hidden = isStudioHidden(studio.slug);
+                    return (
+                      <tr key={studio.slug} className={hidden ? 'row-hidden' : ''}>
+                        <td>
+                          <a
+                            href={studio.colabUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            style={{ fontWeight: 600 }}
+                          >
+                            {studio.notebookPath}
+                          </a>
+                          <div style={{ fontSize: '0.8rem', marginTop: 2 }}>{studio.title}</div>
+                        </td>
+                        <td>{studio.subtitle}</td>
+                        <td style={{ whiteSpace: 'nowrap' }}>
+                          <div style={{ display: 'flex', gap: 6 }}>
+                            <button
+                              type="button"
+                              className="btn btn-sm"
+                              onClick={() => openStudioBySlug(studio.slug, 'demo')}
+                            >
+                              <Play size={12} />
+                              Demo
+                            </button>
+                            <button
+                              type="button"
+                              className="btn btn-primary btn-sm"
+                              onClick={() => openStudioBySlug(studio.slug, 'learning')}
+                            >
+                              <Sigma size={12} />
+                              Learn Math
+                            </button>
+                            <button
+                              type="button"
+                              className="btn btn-ghost btn-sm"
+                              onClick={() =>
+                                handleToggleProjectHidden('studio', studio.slug, studio.repoName)
+                              }
+                            >
+                              {hidden ? <Eye size={13} /> : <EyeOff size={13} />}
+                              {hidden ? 'Show' : 'Hide'}
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          {/* GitHub Repositories Table */}
           <section className="panel">
             <div className="panel-header">
               <div>
@@ -1350,32 +1674,40 @@ export default function App() {
                   Connected GitHub Data Science &amp; Analytics Repositories (@Martino93)
                 </h2>
                 <p className="panel-desc">
-                  Every data science, statistical modeling, clinical analytics, NLP, and
-                  visualization repository in your GitHub—mapped to its interactive studio.
+                  Filter or hide any repository you do not want displayed in your public catalog.
                 </p>
               </div>
-              <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
                 <div className="segmented-control">
                   <button
                     type="button"
                     className={onlyDsCatalog ? 'active' : ''}
                     onClick={() => setOnlyDsCatalog(true)}
                   >
-                    Data Science &amp; Analytics Repos
+                    Data Science &amp; Analytics
                   </button>
                   <button
                     type="button"
                     className={!onlyDsCatalog ? 'active' : ''}
                     onClick={() => setOnlyDsCatalog(false)}
                   >
-                    All Public Repos ({catalogRepos.length})
+                    All Public Repos
                   </button>
                 </div>
+                {totalHiddenCount > 0 && (
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-sm"
+                    onClick={() => setRevealHiddenInUi((v) => !v)}
+                  >
+                    {revealHiddenInUi ? 'Hide Muted Items' : `Show Hidden (${totalHiddenCount})`}
+                  </button>
+                )}
                 <button
                   type="button"
                   className="btn btn-sm"
                   disabled={loadingRepos}
-                  onClick={() => fetchLiveGitHubAndResume(true)}
+                  onClick={() => fetchLiveGitHubResumeAndVisibility(true)}
                 >
                   <RefreshCw size={13} />
                   Sync GitHub
@@ -1400,7 +1732,7 @@ export default function App() {
                     <th>Repository</th>
                     <th>Language</th>
                     <th>Revamped Studio Mapping</th>
-                    <th>Interactive Modes</th>
+                    <th>Actions &amp; Visibility</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1413,9 +1745,10 @@ export default function App() {
                     const lineageInfo = ADDITIONAL_DS_REPOS_SUMMARY.find(
                       (a) => a.repoName.toLowerCase() === repo.repoName.toLowerCase()
                     );
+                    const hidden = isRepoHidden(repo.repoName);
 
                     return (
-                      <tr key={repo.fullName}>
+                      <tr key={repo.fullName} className={hidden ? 'row-hidden' : ''}>
                         <td>
                           <a
                             href={repo.repoUrl}
@@ -1445,35 +1778,49 @@ export default function App() {
                           )}
                         </td>
                         <td style={{ whiteSpace: 'nowrap' }}>
-                          {directStudio ? (
-                            <div style={{ display: 'flex', gap: 6 }}>
-                              <button
-                                type="button"
-                                className="btn btn-sm"
-                                onClick={() => openStudioBySlug(directStudio.slug, 'demo')}
+                          <div style={{ display: 'flex', gap: 6 }}>
+                            {directStudio ? (
+                              <>
+                                <button
+                                  type="button"
+                                  className="btn btn-sm"
+                                  onClick={() => openStudioBySlug(directStudio.slug, 'demo')}
+                                >
+                                  <Play size={12} />
+                                  Demo
+                                </button>
+                                <button
+                                  type="button"
+                                  className="btn btn-primary btn-sm"
+                                  onClick={() => openStudioBySlug(directStudio.slug, 'learning')}
+                                >
+                                  <Sigma size={12} />
+                                  Learn Math
+                                </button>
+                              </>
+                            ) : (
+                              <a
+                                href={repo.repoUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="btn btn-ghost btn-sm"
                               >
-                                <Play size={12} />
-                                Demo
-                              </button>
-                              <button
-                                type="button"
-                                className="btn btn-primary btn-sm"
-                                onClick={() => openStudioBySlug(directStudio.slug, 'learning')}
-                              >
-                                <Sigma size={12} />
-                                Learn Math
-                              </button>
-                            </div>
-                          ) : (
-                            <a
-                              href={repo.repoUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
+                                Source →
+                              </a>
+                            )}
+                            <button
+                              type="button"
                               className="btn btn-ghost btn-sm"
+                              disabled={busyKey === `hide-repo_${repo.repoName}`}
+                              onClick={() =>
+                                handleToggleProjectHidden('repo', repo.repoName, repo.repoName)
+                              }
+                              title={hidden ? 'Restore repository' : 'Hide repository'}
                             >
-                              View Source →
-                            </a>
-                          )}
+                              {hidden ? <Eye size={13} /> : <EyeOff size={13} />}
+                              {hidden ? 'Show' : 'Hide'}
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     );
@@ -1482,6 +1829,140 @@ export default function App() {
               </table>
             </div>
           </section>
+        </div>
+      )}
+
+      {/* MODAL: MANAGE VISIBLE / HIDDEN PROJECTS & REPOSITORIES */}
+      {showVisibilityModal && (
+        <div className="modal-backdrop" onClick={() => setShowVisibilityModal(false)}>
+          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+            <div className="panel-header">
+              <div>
+                <h3 className="panel-title">
+                  <Eye size={17} />
+                  Manage Visible Projects &amp; Repositories
+                </h3>
+                <p className="panel-desc">
+                  Hide any studio or GitHub repository you don&rsquo;t want to display right now.
+                  When signed in as the portfolio owner, your choices also curate what public
+                  visitors see.
+                </p>
+              </div>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={() => setShowVisibilityModal(false)}
+              >
+                Done
+              </button>
+            </div>
+
+            <div>
+              <div
+                style={{
+                  padding: '9px 16px',
+                  background: 'var(--bg-inset)',
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: '0.72rem',
+                  color: 'var(--accent-primary)',
+                  textTransform: 'uppercase',
+                }}
+              >
+                Interactive Project Studios ({DS_PROJECT_STUDIOS.length})
+              </div>
+              {DS_PROJECT_STUDIOS.map((studio) => {
+                const hidden = isStudioHidden(studio.slug);
+                return (
+                  <div key={studio.slug} className="visibility-list-row">
+                    <div>
+                      <div style={{ fontWeight: 600, fontSize: '0.88rem' }}>
+                        {studio.repoName}{' '}
+                        {studio.colabUrl && <span className="colab-pill">Google Colab</span>}
+                      </div>
+                      <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                        {studio.title}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      className={`btn btn-sm ${hidden ? 'btn-teal' : 'btn-ghost'}`}
+                      disabled={busyKey === `hide-studio_${studio.slug}`}
+                      onClick={() =>
+                        handleToggleProjectHidden('studio', studio.slug, studio.repoName)
+                      }
+                    >
+                      {hidden ? (
+                        <>
+                          <Eye size={13} />
+                          Hidden — Click to Show
+                        </>
+                      ) : (
+                        <>
+                          <EyeOff size={13} />
+                          Visible — Click to Hide
+                        </>
+                      )}
+                    </button>
+                  </div>
+                );
+              })}
+
+              {catalogRepos.length > 0 && (
+                <>
+                  <div
+                    style={{
+                      padding: '9px 16px',
+                      background: 'var(--bg-inset)',
+                      fontFamily: 'var(--font-mono)',
+                      fontSize: '0.72rem',
+                      color: 'var(--accent-steel)',
+                      textTransform: 'uppercase',
+                      borderTop: '1px solid var(--border-subtle)',
+                    }}
+                  >
+                    GitHub Catalog Repositories ({catalogRepos.filter((r) => r.isDataScience).length} DS)
+                  </div>
+                  {catalogRepos
+                    .filter((r) => r.isDataScience)
+                    .map((repo) => {
+                      const hidden = isRepoHidden(repo.repoName);
+                      return (
+                        <div key={repo.fullName} className="visibility-list-row">
+                          <div>
+                            <div style={{ fontWeight: 600, fontSize: '0.86rem' }}>
+                              {repo.repoName}
+                            </div>
+                            <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
+                              {repo.language}
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            className={`btn btn-sm ${hidden ? 'btn-teal' : 'btn-ghost'}`}
+                            disabled={busyKey === `hide-repo_${repo.repoName}`}
+                            onClick={() =>
+                              handleToggleProjectHidden('repo', repo.repoName, repo.repoName)
+                            }
+                          >
+                            {hidden ? (
+                              <>
+                                <Eye size={13} />
+                                Hidden — Click to Show
+                              </>
+                            ) : (
+                              <>
+                                <EyeOff size={13} />
+                                Visible — Click to Hide
+                              </>
+                            )}
+                          </button>
+                        </div>
+                      );
+                    })}
+                </>
+              )}
+            </div>
+          </div>
         </div>
       )}
     </div>

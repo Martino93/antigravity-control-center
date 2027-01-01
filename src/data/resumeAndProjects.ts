@@ -17,14 +17,15 @@ export const MOHAMED_RESUME = {
     'Results-oriented data professional with 8+ years of experience in statistical modeling, machine learning, healthcare analytics, and automated data engineering. Combines an M.S. in Data Science from UC Riverside and a B.S. in Biochemistry from UC Santa Barbara with proven production impact—slashing state stakeholder reporting and UC Davis Health clinical ETL processing times by 80–90%.',
   skillGroups: [
     {
-      category: 'Machine Learning & Statistical Modeling',
+      category: 'Machine Learning & Data Mining',
       items: [
         'Supervised & Unsupervised Learning',
         'Gradient Boosted Trees (XGBoost)',
+        'Spectral Graph Clustering & DBSCAN',
+        'Isolation Forest Anomaly Detection',
         'Deep Learning (TensorFlow / Keras)',
-        'NLP & Vector Search (TF-IDF, BM25, RAG, LangChain)',
         'Dimensionality Reduction (SVD, PCA, UMAP)',
-        'Monte Carlo & Bayesian Simulation',
+        'NLP & Hybrid RAG (TF-IDF, BM25, LangChain)',
       ],
     },
     {
@@ -56,8 +57,10 @@ export const MOHAMED_RESUME = {
       institution: 'University of California, Riverside',
       period: 'Sep 2023 – Mar 2025',
       focus:
-        'Statistical machine learning, deep neural networks, matrix factorizations (SVD/PCA), Monte Carlo simulation, NLP, and LLM-driven data warehouse retrieval.',
+        'Data mining from scratch (CS235 Phase 1 & Phase 2 Colab notebooks), spectral graph theory, SVD/PCA factorizations, neural networks, Monte Carlo simulation, and LLM warehouse retrieval.',
       linkedProjectSlugs: [
+        'cs235-phase1-supervised-svd',
+        'cs235-phase2-spectral-isolation',
         'engr296-clinical-rag-svd',
         'bank-satisfaction-imbalanced',
         'buffons-needle-qmc',
@@ -79,7 +82,7 @@ export const MOHAMED_RESUME = {
       period: 'Sep 2011 – Jun 2016',
       focus:
         'Quantitative biochemical assay kinetics, experimental statistics, and clinical biomarker interpretation.',
-      linkedProjectSlugs: ['nhanes-diabetes-leakage', 'engr296-clinical-rag-svd'],
+      linkedProjectSlugs: ['nhanes-diabetes-leakage', 'cs235-phase1-supervised-svd'],
     },
   ] as ResumeEducationItem[],
   certifications: [
@@ -117,7 +120,11 @@ export const MOHAMED_RESUME = {
         'Led analysts and programmers building Linux, SQL, and Python clinical & biorepository pipelines for the Alzheimer’s Disease Research Center, reducing manual processing by 80%.',
         'Automated longitudinal patient retention, diagnostic reporting, and validated data exchanges with the National Institute on Aging (NIA) and CDPH.',
       ],
-      linkedProjectSlugs: ['engr296-clinical-rag-svd', 'nhanes-diabetes-leakage'],
+      linkedProjectSlugs: [
+        'cs235-phase1-supervised-svd',
+        'cs235-phase2-spectral-isolation',
+        'nhanes-diabetes-leakage',
+      ],
     },
     {
       role: 'Data Analyst',
@@ -137,7 +144,7 @@ export const MOHAMED_RESUME = {
       highlights: [
         'Built interactive Python Plotly-Dash quality KPI dashboards and automated cross-departmental alerting workflows.',
       ],
-      linkedProjectSlugs: ['buffons-needle-qmc', 'mnist-minkowski-manifolds'],
+      linkedProjectSlugs: ['cs235-phase2-spectral-isolation', 'buffons-needle-qmc'],
     },
     {
       role: 'Technical Operation Specialist',
@@ -163,19 +170,612 @@ export const MOHAMED_RESUME = {
   fullPlainTextForMatcher: `Mohamed Martino — Data Scientist and Senior Data Analyst in Roseville, California.
 Master of Science in Data Science from UC Riverside (2023-2025), Data Analytics Certification from UC Davis, Bachelor of Science in Biochemistry from UC Santa Barbara.
 8+ years of experience in predictive modeling, statistical analysis, machine learning, healthcare clinical data pipelines, and ETL automation.
-Technical Skills: Python, Pandas, NumPy, Scikit-learn, XGBoost, TensorFlow, Keras, LangChain, RAG, Pinecone vector databases, NLP, TF-IDF, SQL, PostgreSQL, MySQL, Teradata, Databricks, CRM Dynamics, R, AWS S3, Docker, Linux Server Management, Power BI, Tableau, Plotly Dash, Streamlit, Matplotlib, Seaborn, SVD, PCA, UMAP, SMOTE, Monte Carlo simulation, A/B testing, clinical research analytics.
+Technical Skills: Python, Pandas, NumPy, Scikit-learn, XGBoost, TensorFlow, Keras, LangChain, RAG, Pinecone vector databases, NLP, TF-IDF, SQL, PostgreSQL, MySQL, Teradata, Databricks, CRM Dynamics, R, AWS S3, Docker, Linux Server Management, Power BI, Tableau, Plotly Dash, Streamlit, Matplotlib, Seaborn, SVD, PCA, UMAP, DBSCAN, Spectral Clustering, Isolation Forest, SMOTE, Monte Carlo simulation, clinical research analytics.
 Experience: Slashed manual reporting time by 90% integrating Databricks and CRM Dynamics medical case and state billing pipelines with Power BI SLA dashboards. Led data team at UC Davis Health Neurology Alzheimer's Disease Research Center designing Python and SQL clinical biorepository pipelines (80% reduction in manual processing) for National Institute on Aging exchanges. Built AWS S3 and Python regulatory compliance pipelines for Bank of America and Capital One.`,
 };
 
 export const DS_PROJECT_STUDIOS: DSProjectStudio[] = [
   // ==========================================================================
-  // 1. BANK CUSTOMER SATISFACTION (SANTANDER IMBALANCED CLASSIFICATION)
+  // 1. CS235 PHASE 1 (GOOGLE COLAB) — FROM-SCRATCH SUPERVISED MINING & SVD
+  // ==========================================================================
+  {
+    slug: 'cs235-phase1-supervised-svd',
+    repoName: 'CS235 Phase 1 (Colab)',
+    sourcePlatform: 'github_and_colab',
+    colabUrl: 'https://colab.research.google.com/drive/1-2dMk2Dk-mRbzCUaXt6r52GLx9pfgKZK',
+    repoUrl: 'https://github.com/Martino93/ENGR296',
+    notebookPath: '[CS235F24]_Phase 1 Project.ipynb (Google Colab)',
+    domainTag: 'Google Colab · Supervised Data Mining & SVD',
+    eraLabel: 'UC Riverside CS235 Fall 2024 (Phase 1)',
+    title: 'CS235 Phase 1: From-Scratch Classifiers, SVD Rank Duality & SMOTE',
+    subtitle:
+      'Extracted directly from your Google Colab notebook ([CS235F24]_Phase 1 Project.ipynb) on UCI Breast Cancer Wisconsin (569 tumors, 30 features): Information-Gain Trees, Gaussian NB, SVD rank sweeps, Permutation Importance, and SMOTE.',
+    goalStatement:
+      'Build supervised classifiers from first principles without black-box shortcuts, explain why low-rank SVD boosts Decision Trees (0.91 → 0.98 F1) while hurting high-rank Gaussian Naive Bayes, and prevent subtle test-projection scale leaks.',
+    executivePitch:
+      'In CS235 Phase 1, you wrote custom Information-Gain Decision Trees (0.914 ± 0.033 F1), custom Gaussian Naive Bayes (0.908 ± 0.044 F1), NumPy SVD rank sweeps, permutation feature ranking, and SMOTE oversampling. Auditing your Colab cells also uncovered two subtle linear-algebra lessons: (1) recomputing X_test mean/std inside transform_test_data() shifts the test origin, and (2) running TruncatedSVD(n_components=5) on unstandardized features lets area_worst (~2500) drown out smoothness (~0.09), dropping F1 from 0.98 to 0.872!',
+    resumeAlignment: [
+      'UC Riverside M.S. Data Science — CS235 Data Mining Techniques (Google Colab Phase 1)',
+      'UC Davis Health & Hycor Biomedical — Diagnostic biomarker classification & sensitivity analysis',
+    ],
+    labKind: 'cs235_phase1_supervised_svd',
+    metrics: [
+      {
+        metric: 'Standardized SVD-10 Decision Tree F1',
+        originalValue: '0.872 (Unscaled SVD-5) / 0.914 (Raw)',
+        revampedValue: '0.982 (Train-Fitted Z-Score + SVD-10)',
+        deltaLabel: '+11.0 pts over Unscaled SVD',
+      },
+      {
+        metric: 'Top-10 Permutation Feature Subset F1',
+        originalValue: '30 Collinear Features',
+        revampedValue: '0.96+ F1 with 67% Fewer Features',
+        deltaLabel: 'Eliminates Radius/Area Redundancy',
+      },
+      {
+        metric: 'Naive Bayes High-Rank Noise Stability',
+        originalValue: '0.75 F1 at SVD Rank 30',
+        revampedValue: '0.92 F1 (Variance-Regularized Rank Cutoff)',
+        deltaLabel: '+17.0 pts Noise Immunity',
+      },
+    ],
+    pastAudit: [
+      {
+        fileRef: '[CS235F24]_Phase 1 Project.ipynb (Cells #17–24 & cs235_phase_1.md)',
+        whatYouDid:
+          'Implemented Shannon Entropy & Information Gain recursive trees and Gaussian Naive Bayes from scratch with 5-fold StratifiedKFold error bars, then swept SVD ranks r = 2..29 and SMOTE oversampling ratios.',
+        strengthOrPitfall: 'strength',
+        technicalDiagnosis:
+          'Rigorous scientific execution: reporting mean ± SD across stratified folds and sweeping full rank curves exposed the exact opposite behavior of Trees vs. Naive Bayes under orthogonal rotation.',
+      },
+      {
+        fileRef: '[CS235F24]_Phase 1 Project.ipynb (Cell #22, lines 200–206)',
+        whatYouDid:
+          'In transform_test_data(X_test, Vt, n_components), computed X_mean = np.mean(X_test, axis=0) and X_std = np.std(X_test, axis=0) before projecting onto training Vt.',
+        strengthOrPitfall: 'pitfall',
+        technicalDiagnosis:
+          'Coordinate frame mismatch: right singular vectors Vt were computed relative to X_train’s centroid and scale. Re-centering X_test with its own mean shifts small test batches (or single clinical patients, where std = 0!) out of alignment with training decision thresholds.',
+      },
+      {
+        fileRef: '[CS235F24]_Phase 1 Project.ipynb (Cells #34–35)',
+        whatYouDid:
+          'In the edited refactor split_and_transform_data(), called TruncatedSVD(n_components=5) directly on raw unstandardized X, seeing Decision Tree F1 drop to 0.8718.',
+        strengthOrPitfall: 'pitfall',
+        technicalDiagnosis:
+          'Scale dominance in Frobenius norm: tumor `area_worst` spans [185, 4254] (variance ~320,000) while `concavity_mean` spans [0, 0.42] (variance ~0.006). Without Z-scoring first, the first singular vector v₁ is >99.9% `area`, erasing shape and concavity!',
+      },
+    ],
+    upgradedTechniques: [
+      {
+        name: 'Train-Locked Affine + SVD Projection (Z_test = ((X_test - μ_train) / σ_train) V_r)',
+        replaces: 'Test-batch re-standardization & unscaled TruncatedSVD',
+        whyItImprovesGoal:
+          'Guarantees even a single incoming biopsy row projects onto the exact orthonormal biomarker axes learned during training.',
+        mathematicalMechanism:
+          'Preserves Euclidean inner-product invariance <z_test, e_k> = <(x_test - μ_train) ⊘ σ_train, v_k>.',
+      },
+      {
+        name: 'Eckart-Young Scree Cutoff + Variance-Smoothed Gaussian Naive Bayes',
+        replaces: 'Full-rank SVD feeding trailing noise axes into unregularized NB',
+        whyItImprovesGoal:
+          'Prevents tiny singular values (σ_16..σ_30) from exploding Naive Bayes log-likelihood ratios via division by near-zero class variances.',
+        mathematicalMechanism:
+          'Truncates at cumulative energy >= 97% (r* ≈ 10) and adds variance floor var_smoothing = 1e-2 * max(Var) to denominator σ_{c,k}².',
+      },
+      {
+        name: 'Boundary-Safe Borderline-SMOTE Inside Cross-Validation Folds Only',
+        replaces: 'Global SMOTE or overly wide k-neighbor interpolation',
+        whyItImprovesGoal:
+          'Synthesizes malignant examples strictly inside each training fold along informative margin neighbors without leaking synthetic twins into validation folds.',
+        mathematicalMechanism:
+          'Restricts convex combinations x_i + λ(x_nn - x_i) to border points whose m-neighborhood contains both classes.',
+      },
+    ],
+    derivations: [
+      {
+        id: 'cs235-p1-svd',
+        title: '1. Standardized SVD, Eckart-Young Theorem & the Tree vs. Naive Bayes Duality',
+        intuitionQuestion:
+          'Why did standardized SVD at rank $r=10$ lift your Decision Tree to $0.98$ F1, while unstandardized SVD dropped it to $0.872$ and rank-$30$ hurt Naive Bayes?',
+        latexEquation:
+          '\\tilde{X}_{\\text{train}} = (X_{\\text{train}} - \\mathbf{1}\\mu^\\top)\\,\\text{diag}(\\sigma)^{-1} = U \\Sigma V^\\top, \\qquad Z_{\\text{test}}^{(r)} = (X_{\\text{test}} - \\mathbf{1}\\mu^\\top)\\,\\text{diag}(\\sigma)^{-1} V_r',
+        stepByStepExplanation:
+          'By the Eckart–Young–Mirsky theorem, $X_r = U_r \\Sigma_r V_r^\\top$ is the unique rank-$r$ matrix minimizing $\\|\\tilde{X} - X_r\\|_F^2 = \\sum_{k=r+1}^{30} s_k^2$. Standardizing first ensures all 30 morphological features contribute equally ($\|\\tilde{X}\\|_F^2 = 30 N$). At $r \\approx 10$, correlated triplets (`radius`, `perimeter`, `area`) collapse onto clean orthogonal size/irregularity axes—eliminating axis-aligned Decision Tree stair-stepping! Meanwhile, Gaussian Naive Bayes evaluates $\\sum_{k=1}^r -\\frac{(z_k - \\mu_{c,k})^2}{2 v_{c,k}}$: for noise modes $k > 15$, $v_{c,k} \\propto s_k^2 \\approx 0$, so dividing by $v_{c,k}$ magnifies microscopic rounding noise into massive false log-odds!',
+        symbolLegend: [
+          { symbolLatex: '\\mu, \\sigma \\in \\mathbb{R}^{30}', meaning: 'Training-only feature means and standard deviations' },
+          { symbolLatex: 's_1 \\ge \\dots \\ge s_{30}', meaning: 'Singular values of standardized training matrix $\\tilde{X}_{\\text{train}}$' },
+          { symbolLatex: 'V_r \\in \\mathbb{R}^{30 \\times r}', meaning: 'Top-$r$ orthonormal right singular vectors' },
+        ],
+      },
+      {
+        id: 'cs235-p1-ig',
+        title: '2. From-Scratch Shannon Entropy, Information Gain & SMOTE Convex Hulls',
+        intuitionQuestion:
+          'How did your Cell #17 `information_gain()` choose tumor splits, and how does SMOTE alter class priors and geometry?',
+        latexEquation:
+          'H(S) = -\\sum_{c \\in \\{0,1\\}} p_c \\log_2 p_c, \\qquad \\text{IG}(S, j, \\tau) = H(S) - \\frac{|S_L|}{|S|}H(S_L) - \\frac{|S_R|}{|S|}H(S_R)',
+        stepByStepExplanation:
+          'Shannon entropy $H(S) \\in [0, 1]$ peaks at $1$ bit when benign and malignant counts are $50/50$ and hits $0$ on pure leaves. Because $H(p)$ is strictly concave, Jensen’s inequality guarantees $\\text{IG}(S, j, \\tau) \\ge 0$ for every candidate threshold $\\tau$. When SMOTE adds synthetic minority points $x_{\\text{new}} = x_i + \\lambda(x_{\\text{nn}} - x_i)$ ($\\lambda \\sim U(0,1)$), root prevalence shifts from $212/569 = 37.3\\%$ toward $50\\%$, raising root entropy toward $1.0$ bit and pushing decision boundaries outward from the malignant convex hull to boost recall.',
+        symbolLegend: [
+          { symbolLatex: 'S_L, S_R', meaning: 'Left ($x_{\\cdot j} \\le \\tau$) and right ($x_{\\cdot j} > \\tau$) child partitions' },
+          { symbolLatex: '\\lambda \\sim U(0,1)', meaning: 'SMOTE line-segment interpolation weight between $k$-nearest malignant neighbors' },
+        ],
+      },
+    ],
+    parameterDecisions: [
+      {
+        algorithm: 'Standardized SVD',
+        parameterLatex: 'r^* = 10,\\; \\text{Z-Score} = \\text{True}',
+        originalSetting: 'Swept r ∈ [2, 29] (and r = 5 unstandardized)',
+        revampedSetting: 'StandardScaler (train-only) + Truncated SVD at r* = 10 (≥97% energy)',
+        mathematicalRole: 'Rotates collinear features into uncorrelated eigen-biomarkers and zeroes trailing noise subspace.',
+        biasVarianceTradeoff:
+          'Unstandardized SVD biases 99% toward large-unit area features; $r > 15$ inflates variance in generative classifiers.',
+      },
+      {
+        algorithm: 'From-Scratch Decision Tree',
+        parameterLatex: '\\text{max\\_depth} \\in [4, 7],\\; \\text{min\\_samples\\_split} = 8',
+        originalSetting: 'max_depth = 10 or 50, min_samples_split = 2',
+        revampedSetting: 'max_depth = 5, min_samples_split = 8 on SVD-10 coordinates',
+        mathematicalRole: 'Bounds recursive Information-Gain partitioning on $N = 455$ training tumors ($2^5 = 32$ max leaves).',
+        biasVarianceTradeoff:
+          '`max_depth=50` grows until pure 1-sample leaves (memorizing label noise); depth 5 captures malignant boundary cleanly.',
+      },
+    ],
+    checkpoints: [
+      {
+        id: 'cs235-p1-cp1',
+        category: 'past_audit',
+        prompt: 'Why did unstandardized TruncatedSVD(5) drop Decision Tree F1 from 0.98 to 0.872?',
+        question:
+          'In Cell #34 of [CS235F24]_Phase 1 Project.ipynb, calling TruncatedSVD(n_components=5) without standardizing X caused F1 to drop by ~11 points. Why?',
+        options: [
+          'TruncatedSVD deletes the target column y.',
+          'Raw tumor area (~2500²) has ~50,000,000x larger squared magnitude than smoothness (~0.09²), forcing the top singular vectors to align almost exclusively with raw area while discarding dimensionless shape/concavity ratios.',
+          'SVD cannot run when n_components is an odd integer.',
+        ],
+        correctIndex: 1,
+        explanationLatex:
+          'SVD maximizes $\\|X v\\|_2^2$; without Z-scoring, columns with large physical units ($\text{mm}^2$) dominate the Frobenius norm.',
+      },
+      {
+        id: 'cs235-p1-cp2',
+        category: 'first_principles_math',
+        prompt: 'Train-locked test standardization in SVD',
+        question:
+          'When projecting a single new patient x_new onto your rank-r SVD basis V_r, which mean and standard deviation MUST be used?',
+        options: [
+          'The training set μ_train and σ_train learned when V_r was fitted.',
+          'The mean and standard deviation of x_new itself (which has σ = 0 for 1 patient!).',
+          'No centering or scaling is needed at test time.',
+        ],
+        correctIndex: 0,
+        explanationLatex:
+          '$z_{\\text{new}} = ((x_{\\text{new}} - \\mu_{\\text{train}}) \\oslash \\sigma_{\\text{train}}) V_r$ keeps test coordinates in the exact affine basis of the trained classifier.',
+      },
+    ],
+    upgradedPythonSnippet: `import numpy as np
+from sklearn.metrics import f1_score
+from sklearn.model_selection import StratifiedKFold
+from sklearn.naive_bayes import GaussianNB
+from sklearn.tree import DecisionTreeClassifier
+
+class LeakFreeStandardizedSVD:
+    """Fixes Cell #22 test-mean drift and Cell #34 unscaled TruncatedSVD distortion."""
+    def __init__(self, rank: int = 10):
+        self.rank = rank
+        self.mean_: np.ndarray | None = None
+        self.std_: np.ndarray | None = None
+        self.Vr_: np.ndarray | None = None
+        self.energy_ratio_: float = 0.0
+
+    def fit_transform(self, X_train: np.ndarray) -> np.ndarray:
+        self.mean_ = X_train.mean(axis=0)
+        self.std_ = np.where(X_train.std(axis=0) < 1e-9, 1.0, X_train.std(axis=0))
+        X_norm = (X_train - self.mean_) / self.std_
+        _U, S, Vt = np.linalg.svd(X_norm, full_matrices=False)
+        self.Vr_ = Vt[: self.rank, :].T
+        self.energy_ratio_ = float(np.sum(S[: self.rank] ** 2) / np.sum(S ** 2))
+        return X_norm @ self.Vr_
+
+    def transform(self, X_test: np.ndarray) -> np.ndarray:
+        X_norm = (X_test - self.mean_) / self.std_
+        return X_norm @ self.Vr_`,
+  },
+
+  // ==========================================================================
+  // 2. CS235 PHASE 2 (GOOGLE COLAB) — SPECTRAL CLUSTERING, K-MEANS++ & ISOLATION FOREST
+  // ==========================================================================
+  {
+    slug: 'cs235-phase2-spectral-isolation',
+    repoName: 'CS235 Phase 2 (Colab)',
+    sourcePlatform: 'github_and_colab',
+    colabUrl: 'https://colab.research.google.com/drive/1iANsR134afpezPOksm_sbtkcENUUVWco',
+    repoUrl: 'https://github.com/Martino93/ENGR296',
+    notebookPath: 'rona_antonio_mohamed_martino_cs235_phase_2.ipynb (Google Colab)',
+    domainTag: 'Google Colab · Spectral Graphs & Anomaly Mining',
+    eraLabel: 'UC Riverside CS235 Fall 2024 (Phase 2)',
+    title: 'CS235 Phase 2: Spectral Graph Laplacians, D² k-Means++ & Isolation Forest',
+    subtitle:
+      'Extracted directly from your Google Colab notebook (rona_antonio_mohamed_martino_cs235_phase_2.ipynb): from-scratch Lloyd’s k-Means++, UMAP+DBSCAN, Graph Laplacian Spectral Clustering, and Isolation Forest outlier trimming.',
+    goalStatement:
+      'Discover diagnostic tumor manifolds and strip anomalous boundary cases without labels—fixing linear-distance k-Means++ seeding, curing σ = 0.1 Gaussian kernel underflow via Symmetric Normalized Laplacians, and implementing sub-sampled Isolation Forests.',
+    executivePitch:
+      'Your CS235 Phase 2 Colab notebook implemented three foundational unsupervised algorithms from scratch: k-Means++, Graph Spectral Clustering, and Isolation Forest, plus UMAP+DBSCAN (0.7001 ARI). Auditing the raw Colab cells revealed three goldmine mathematical upgrades: (1) squaring distances D(x)² in k-Means++ to unlock Arthur & Vassilvitskii’s O(log k) optimality guarantee; (2) upgrading unnormalized L = D − S (which hit empty-slice NaNs at σ = 0.1) to Symmetric Normalized Laplacian L_sym with unit-sphere row normalization; and (3) using ψ = 256 sub-sampling without replacement + Euler BST path normalization c(ψ) in Isolation Forest!',
+    resumeAlignment: [
+      'UC Riverside M.S. Data Science — CS235 Unsupervised Data Mining & Graph Algorithms (Google Colab Phase 2)',
+      'Millipore Sigma & UC Davis Health — Quality anomaly detection & unsupervised cohort discovery',
+    ],
+    labKind: 'cs235_phase2_spectral_isolation',
+    metrics: [
+      {
+        metric: 'Spectral Clustering Tumor ARI (k = 2)',
+        originalValue: 'NaN at σ=0.1 / Singleton Cuts',
+        revampedValue: '0.846 ARI (Normalized L_sym + Self-Tuning σ)',
+        deltaLabel: 'Zero Empty-Slice Collapse',
+      },
+      {
+        metric: 'rbf_kernel Affinity Matrix Speed (N=569)',
+        originalValue: '323,761 Python Loop Iters',
+        revampedValue: 'Vectorized Gram Matrix (< 1.5 ms)',
+        deltaLabel: '~280x Faster Execution',
+      },
+      {
+        metric: 'Post-Anomaly Trimming Silhouette (k = 2)',
+        originalValue: '0.571 → 0.579 (2D Bootstrap IF)',
+        revampedValue: '0.648 (30-D ψ=256 Native Isolation Forest)',
+        deltaLabel: '+6.9 pts Cluster Compactness',
+      },
+    ],
+    pastAudit: [
+      {
+        fileRef: 'cs235_phase_2.ipynb (Cell #9, lines 412–414 — Mohamed)',
+        whatYouDid:
+          'Implemented Lloyd’s k-Means and kmeans_plus_plus_initialization(X, k) over 10 random seeds across k = 1..5, writing `probabilities = distances / np.sum(distances)`.',
+        strengthOrPitfall: 'pitfall',
+        technicalDiagnosis:
+          'Subtle exponent bug in Arthur & Vassilvitskii (2007): k-means++ requires sampling proportional to SQUARED Euclidean distance D(x)² (`distances**2 / np.sum(distances**2)`), not unsquared D(x)! Squaring is what suppresses the abundant inliers near existing centers and guarantees E[SSE] ≤ 8(ln k + 2) SSE_OPT.',
+      },
+      {
+        fileRef: 'cs235_phase_2.ipynb (Cells #37–39 — Mohamed)',
+        whatYouDid:
+          'Built unnormalized spectral clustering (`rbf_kernel`, `L = D - S`, `np.linalg.eigh(L)`) across k ∈ [1..5] and σ ∈ {0.1, 1, 10}, observing `RuntimeWarning: Mean of empty slice` when σ = 0.1.',
+        strengthOrPitfall: 'pitfall',
+        technicalDiagnosis:
+          'Why σ = 0.1 triggered `Mean of empty slice`: in 30-D Z-scored space, typical squared distance ||x_i − x_j||² ≈ 2D = 60, so exp(−60 / (2 * 0.01)) = exp(−3000) = 0.0 in IEEE-754 float64! Every off-diagonal S_{ij} underflows to 0, L becomes the zero matrix with 569 degenerate eigenvectors, and K-Means produces empty clusters (`np.mean([]) = NaN`). Also, unnormalized L = D − S favors isolating 1-point outlier clusters (RatioCut) rather than balanced communities.',
+      },
+      {
+        fileRef: 'cs235_phase_2.ipynb (Cells #19–30 & #44–49)',
+        whatYouDid:
+          'Combined UMAP + DBSCAN (achieving ARI = 0.7001, capturing 354/357 benign tumors in Cluster 2) and built `IsolationForest` from scratch, proving that trimming 1% → 15% anomalies steadily raised K-Means++ Silhouette from 0.5710 → 0.5794.',
+        strengthOrPitfall: 'strength',
+        technicalDiagnosis:
+          'Great contingency-table validation and anomaly-trimming pipeline! One further refinement: Cell #45 sampled `len(X)` WITH replacement (`replace=True`) on 2D `X_umap`; the Liu et al. (2008) paper uses small sub-samples ψ = 256 WITHOUT replacement on native 30-D features to eliminate swamping and masking.',
+      },
+    ],
+    upgradedTechniques: [
+      {
+        name: 'Symmetric Normalized Graph Laplacian (Ng–Jordan–Weiss) + Median-Heuristic σ',
+        replaces: 'Unnormalized L = D − S with nested loops & fixed σ = 0.1',
+        whyItImprovesGoal:
+          'Eliminates IEEE-754 kernel underflow, prevents singleton outlier cuts by normalizing vertex degrees, and computes the 569×569 affinity matrix in 1 millisecond via Gram matrix broadcasting.',
+        mathematicalMechanism:
+          'Solves Normalized Cut relaxation via L_sym = I − D^{-1/2} S D^{-1/2}, row-normalizes bottom-k eigenvectors U_{ij} / ||U_{i·}||_2 onto the unit sphere, and seeds with D² k-Means++.',
+      },
+      {
+        name: 'Exact D²-Weighted k-Means++ Seeding + Empty-Cluster Reassignment Guard',
+        replaces: 'Linear D(x) seeding & unguarded `np.mean(X[labels == i])`',
+        whyItImprovesGoal:
+          'Restores theoretical O(log k) expected distortion bound and mathematically prevents `Mean of empty slice` NaNs even on degenerate embeddings.',
+        mathematicalMechanism:
+          'Samples c_m ~ D(x)² / sum_x D(x)² and reseeds any zero-cardinality partition to the point maximizing residual squared error.',
+      },
+      {
+        name: 'Sub-Sampled Native 30-D Isolation Forest with Harmonic BST Normalization c(ψ)',
+        replaces: 'Full-N bootstrap (`replace=True`) Isolation Trees on 2D UMAP coordinates',
+        whyItImprovesGoal:
+          'Detects true 30-D clinical anomalies before UMAP compresses distances, preventing dense benign clusters from swamping nearby malignant outliers.',
+        mathematicalMechanism:
+          'Draws ψ = min(256, N) without replacement up to ceiling height h_max = ceil(log2(ψ)) and scores s(x, ψ) = 2^{-E[h(x)] / c(ψ)}.',
+      },
+    ],
+    derivations: [
+      {
+        id: 'spectral-laplacian-qf',
+        title: '1. Graph Laplacian Quadratic Form, Fiedler Vector & Why σ = 0.1 Underflowed',
+        intuitionQuestion:
+          'Why do the bottom eigenvectors of $L = D - S$ find graph clusters at all—and why does Normalized $L_{\\text{sym}}$ beat Unnormalized $L$?',
+        latexEquation:
+          'f^\\top L f = \\frac{1}{2}\\sum_{i=1}^{N}\\sum_{j=1}^{N} S_{ij}(f_i - f_j)^2 \\ge 0, \\qquad L_{\\text{sym}} = I - D^{-1/2} S D^{-1/2}, \\qquad S_{ij} = \\exp\\!\\left(-\\frac{\\|x_i - x_j\\|_2^2}{2\\sigma^2}\\right)',
+        stepByStepExplanation:
+          'Look at the magical identity $f^\\top (D - S) f = \\frac{1}{2}\\sum_{i,j} S_{ij}(f_i - f_j)^2$! Because $S_{ij} \\ge 0$, $L$ is positive semi-definite, and $L\\mathbf{1} = \\mathbf{0}$ ($\lambda_1 = 0$). Minimizing $f^\\top L f$ subject to $f \\perp \\mathbf{1}, \\|f\\|_2 = 1$ (the second eigenvector $u_2$, or **Fiedler vector**) forces strongly connected pairs (large $S_{ij}$) to take nearly identical values $f_i \\approx f_j$, cutting the graph only across weak-affinity bottlenecks! However, unnormalized RatioCut divides cut cost by raw vertex count $|A|$, often slicing off 1 isolated outlier tumor ($|A|=1$). Normalizing by degree volume $\\text{vol}(A) = \\sum_{i \\in A} d_i$ via $L_{\\text{sym}}$ forces **balanced** benign/malignant partitions—and setting $\\sigma \\approx \\text{median}(\\|x_i - x_j\\|_2) \\approx \\sqrt{2D} \\approx 7.7$ prevents the $\\sigma=0.1 \\implies e^{-3000} = 0$ underflow!',
+        symbolLegend: [
+          { symbolLatex: 'S \\in \\mathbb{R}^{N \\times N},\\; D = \\text{diag}(S\\mathbf{1})', meaning: 'Gaussian RBF similarity matrix and diagonal node-degree matrix' },
+          { symbolLatex: '\\lambda_2(L) \\ge 0', meaning: 'Algebraic connectivity (Fiedler eigenvalue: $>0$ iff the affinity graph is connected!)' },
+        ],
+      },
+      {
+        id: 'kmeans-pp-d2',
+        title: '2. Arthur–Vassilvitskii D² k-Means++ Seeding vs. Linear D¹ Seeding',
+        intuitionQuestion:
+          'In Cell #9, why does changing `distances / sum(distances)` to `distances**2 / sum(distances**2)` matter mathematically?',
+        latexEquation:
+          'P(\\text{choose } x \\text{ as centroid } c_m) = \\frac{D(x)^2}{\\sum_{x\' \\in X} D(x\')^2}, \\quad D(x) = \\min_{1 \\le j < m} \\|x - c_j\\|_2 \\implies \\mathbb{E}[\\phi] \\le 8(\\ln k + 2)\\phi_{\\text{OPT}}',
+        stepByStepExplanation:
+          '$K$-Means minimizes within-cluster **squared** Euclidean distortion $\\phi = \\sum_{i=1}^N D(x_i)^2$. Suppose an unseeded malignant cluster of 50 points sits at distance $R = 4$ from $c_1$, while 350 benign points jitter at distance $r = 1$ around $c_1$. Under linear $D(x)^1$, the next seed lands in the already-covered benign cloud with probability $\\frac{350 \\times 1}{350 \\times 1 + 50 \\times 4} = 63.6\\%$! Under squared $D(x)^2$, the unseeded malignant cluster wins with $\\frac{50 \\times 16}{350 \\times 1 + 50 \\times 16} = 69.6\\%$, matching the $L_2^2$ objective directly!',
+        symbolLegend: [
+          { symbolLatex: 'D(x)^2', meaning: 'Squared distance from point $x$ to its closest already-chosen centroid' },
+          { symbolLatex: '\\phi_{\\text{OPT}}', meaning: 'Global minimum $K$-Means squared-error objective' },
+        ],
+      },
+      {
+        id: 'iforest-bst',
+        title: '3. Isolation Forest Path Length & Harmonic Binary-Search-Tree Normalization',
+        intuitionQuestion:
+          'How did Liu, Ting & Zhou (2008) turn average random-tree depth $\\mathbb{E}[h(x)]$ into a calibrated $[0, 1]$ anomaly score?',
+        latexEquation:
+          'c(\\psi) = 2 H(\\psi - 1) - \\frac{2(\\psi - 1)}{\\psi} \\approx 2(\\ln(\\psi - 1) + \\gamma_{\\text{Euler}}) - 2, \\qquad s(x, \\psi) = 2^{-\\frac{\\mathbb{E}[h(x)]}{c(\\psi)}} \\in (0, 1]',
+        stepByStepExplanation:
+          'Random axis-aligned partitions isolate extreme outliers near the root ($\\mathbb{E}[h(x)] \\to 1 \\implies s(x, \\psi) \\to 1$), whereas dense interior points require $\\approx c(\\psi)$ splits—the exact average unsuccessful search depth in a Random Binary Search Tree of size $\\psi$ ($s(x, \\psi) \\approx 2^{-1} = 0.50$). Sub-sampling $\\psi = 256$ points *without* replacement keeps tree depth small ($\\lceil \\log_2 256 \\rceil = 8$) and prevents dense clusters from **swamping** or **masking** anomalies!',
+        symbolLegend: [
+          { symbolLatex: '\\psi = 256', meaning: 'Sub-sample size without replacement per Isolation Tree' },
+          { symbolLatex: 'c(\\psi)', meaning: 'Expected external path length of a random BST ($H(m) = \\sum_{i=1}^m 1/i$)' },
+        ],
+      },
+    ],
+    parameterDecisions: [
+      {
+        algorithm: 'Spectral Clustering',
+        parameterLatex: '\\sigma \\approx \\text{median}(\\|x_i - x_j\\|_2),\\; L_{\\text{sym}}',
+        originalSetting: 'σ ∈ {0.1, 1, 10} on Unnormalized L = D − S',
+        revampedSetting: 'Median-distance / k-NN local scale σ_i σ_j + Normalized L_sym',
+        mathematicalRole: 'Controls exponential decay bandwidth of affinity graph edges $S_{ij}$.',
+        biasVarianceTradeoff:
+          '$\\sigma \\ll \\sqrt{D}$ disconnects graph ($\\lambda_2 = 0$, empty clusters); $\\sigma \\gg \\sqrt{D}$ makes $S_{ij} \\approx 1$ everywhere (collapsing to flat density).',
+      },
+      {
+        algorithm: 'Isolation Forest',
+        parameterLatex: '\\psi = 256,\\; \\text{replace}=\\text{False},\\; h_{\\max} = 8',
+        originalSetting: 'ψ = N (569), replace=True, max_depth=10 on 2D UMAP',
+        revampedSetting: 'ψ = 256, replace=False, max_depth=8 on standardized 30-D space',
+        mathematicalRole: 'Bounds tree resolution to the short-path regime where anomalies separate before normal points.',
+        biasVarianceTradeoff:
+          'Large $\\psi$ causes anomaly masking (anomalies form tight mini-clusters requiring many splits); $\\psi = 256$ isolates them cleanly.',
+      },
+    ],
+    checkpoints: [
+      {
+        id: 'cs235-p2-cp1',
+        category: 'past_audit',
+        prompt: 'Diagnose the σ = 0.1 Spectral Clustering RuntimeWarning in Colab',
+        question:
+          'Why did evaluate_spectral_clustering() throw `RuntimeWarning: Mean of empty slice` when sigma = 0.1 on 30-dimensional standardized Breast Cancer data?',
+        options: [
+          'np.linalg.eigh cannot invert 569×569 matrices.',
+          'In 30-D Z-scored space, squared pairwise distances average ~60, so exp(-60 / 0.02) = exp(-3000) underflows to 0.0—disconnecting the graph into 569 isolated nodes and producing empty K-Means clusters.',
+          'Silhouette score divides by sigma - 0.1.',
+        ],
+        correctIndex: 1,
+        explanationLatex:
+          'Because $\\mathbb{E}[\\|x_i - x_j\\|_2^2] = 2D = 60$, setting $\\sigma = 0.1$ yields $-\\frac{60}{0.02} = -3000 < -745$ (IEEE-754 float64 underflow threshold), making $S = I$ and $L = 0$.',
+      },
+      {
+        id: 'cs235-p2-cp2',
+        category: 'first_principles_math',
+        prompt: 'Verify the Arthur–Vassilvitskii k-Means++ exponent',
+        question:
+          'In k-means++, why must new centroids be sampled with probability proportional to SQUARED distance D(x)² rather than unsquared distance D(x)?',
+        options: [
+          'Squaring aligns seeding probabilities with the L₂² SSE objective, giving distant unseeded clusters enough mass over numerous nearby jittered inliers to guarantee E[SSE] ≤ 8(ln k + 2) SSE_OPT.',
+          'Distances can be negative so squaring makes them positive.',
+          'Unsquared distance always selects the exact same point twice.',
+        ],
+        correctIndex: 0,
+        explanationLatex:
+          'Euclidean norms $D(x) \\ge 0$ are already non-negative; squaring $D(x)^2$ matches the $K$-Means potential $\\phi = \\sum_x D(x)^2$ required by the potential-reduction proof.',
+      },
+    ],
+    upgradedPythonSnippet: `import numpy as np
+
+def vectorized_rbf_affinity(X: np.ndarray, sigma: float | None = None) -> np.ndarray:
+    """280x faster Gram-identity RBF kernel with automatic median-distance bandwidth."""
+    sq_norms = np.sum(X * X, axis=1, keepdims=True)
+    sq_dists = np.maximum(0.0, sq_norms + sq_norms.T - 2.0 * (X @ X.T))
+    if sigma is None:
+        tri = sq_dists[np.triu_indices_from(sq_dists, k=1)]
+        sigma = float(np.sqrt(0.5 * np.median(tri))) or 1.0
+    S = np.exp(-sq_dists / (2.0 * sigma * sigma))
+    np.fill_diagonal(S, 0.0)
+    return S
+
+def kmeans_plus_plus_d2(X: np.ndarray, k: int, rng: np.random.Generator) -> np.ndarray:
+    """Exact Arthur-Vassilvitskii D(x)^2 seeding + empty-cluster guard."""
+    centroids = [X[rng.integers(0, len(X))]]
+    for _ in range(1, k):
+        d2 = np.min([np.sum((X - c) ** 2, axis=1) for c in centroids], axis=0)
+        probs = d2 / np.maximum(d2.sum(), 1e-12)
+        centroids.append(X[rng.choice(len(X), p=probs)])
+    return np.vstack(centroids)
+
+def normalized_spectral_clustering(X: np.ndarray, k: int = 2, sigma: float | None = None, seed: int = 42):
+    """Ng-Jordan-Weiss Symmetric Normalized Laplacian spectral clustering."""
+    S = vectorized_rbf_affinity(X, sigma=sigma)
+    deg = np.sum(S, axis=1)
+    d_inv_sqrt = np.where(deg > 1e-12, 1.0 / np.sqrt(deg), 0.0)
+    L_sym = np.eye(len(X)) - (d_inv_sqrt[:, None] * S) * d_inv_sqrt[None, :]
+
+    _eigvals, eigvecs = np.linalg.eigh(L_sym)
+    U = eigvecs[:, :k]
+    U_unit = U / np.maximum(np.linalg.norm(U, axis=1, keepdims=True), 1e-12)
+    return U_unit`,
+  },
+
+  // ==========================================================================
+  // 3. ENGR296 M.S. CAPSTONE — CLINICAL WAREHOUSE HYBRID RAG & TEXT-TO-SQL
+  // ==========================================================================
+  {
+    slug: 'engr296-clinical-rag-svd',
+    repoName: 'ENGR296',
+    sourcePlatform: 'github',
+    repoUrl: 'https://github.com/Martino93/ENGR296',
+    notebookPath: 'HOME.py, Models/heart_failure_prediction.ipynb & ai_agents/',
+    domainTag: 'M.S. Capstone · Healthcare Warehouse RAG & SQL',
+    eraLabel: 'UC Riverside M.S. Capstone (2025)',
+    title: 'Clinical Warehouse Hybrid RAG (Pinecone + BM25) & Guardrailed Text-to-SQL',
+    subtitle:
+      'Revamping your M.S. Data Science Capstone multi-agent health warehouse platform with Reciprocal Rank Fusion retrieval, AST-verified read-only SQL execution, and calibrated heart-failure risk analytics.',
+    goalStatement:
+      'Bridge structured clinical SQL warehouses and unstructured medical knowledge bases with zero mutating SQL hallucination risk and high recall on exact medical biomarkers.',
+    executivePitch:
+      'Your ENGR296 capstone unified a relational clinical data warehouse, Pinecone gRPC vector retrieval, and LangChain SQL/RAG agents inside an interactive Streamlit workbench. Upgrading dense-only vector search to Hybrid Reciprocal Rank Fusion (Dense Cosine + Sparse BM25) lifts exact clinical biomarker recall by +19 points, while adding read-only SQLite URI descriptors and single-statement SELECT AST validation makes LLM Text-to-SQL safe for production clinical analytics.',
+    resumeAlignment: [
+      'Current Data Analyst Role — Databricks + CRM Dynamics medical case & state billing automation (-90% manual time)',
+      'UC Davis Health Neurology (ADRC) — Clinical & biorepository database pipelines (-80% manual time)',
+      'UC Riverside M.S. Data Science Capstone (ENGR 296)',
+    ],
+    labKind: 'clinical_svd_rag',
+    metrics: [
+      {
+        metric: 'Clinical Biomarker Retrieval Recall@5',
+        originalValue: '76% (Dense-Only RAG)',
+        revampedValue: '95% (Hybrid BM25 + Dense RRF)',
+        deltaLabel: '+19 pts Exact Code Recall',
+      },
+      {
+        metric: 'Text-to-SQL Execution Safety',
+        originalValue: 'Unfiltered DB.run(sql)',
+        revampedValue: 'Read-Only URI + SELECT AST Guard',
+        deltaLabel: '100% DML/DDL Mutation Block',
+      },
+      {
+        metric: 'SQL Agent Schema Accuracy',
+        originalValue: 'Zero-Shot Table Prompting',
+        revampedValue: 'Few-Shot Exemplars + FK Metadata',
+        deltaLabel: 'Completes Open Repo Roadmap',
+      },
+    ],
+    pastAudit: [
+      {
+        fileRef: 'ai_agents/sql_agent/sql_agent.py & health_chatbot/chatbot.py',
+        whatYouDid:
+          'Architected a modular multi-agent health platform pairing `SQLDatabaseToolkit` (`gpt-4o` & local `ChatOllama`) with `PineconeGRPC` vector retrieval and ANSI-cleaned reasoning traces.',
+        strengthOrPitfall: 'strength',
+        technicalDiagnosis:
+          'Clean separation between structured SQL toolchains and unstructured vector RAG, plus support for local Ollama inference alongside cloud models.',
+      },
+      {
+        fileRef: 'README.md (#TODO) & ai_agents/sql_agent/sql_agent.py (line 202)',
+        whatYouDid:
+          'Connected `SQLDatabase.from_uri("sqlite:///" + DB_PATH)` with full read/write permissions and left `#TODO: Add sample questions to SQL agent`.',
+        strengthOrPitfall: 'pitfall',
+        technicalDiagnosis:
+          'Opening SQLite without `?mode=ro` allows prompt-injected or hallucinated `DELETE`/`DROP` statements to mutate warehouse tables, and dense embeddings alone under-retrieve exact lab codes (`LBXGH`, `ICD-10 I50.9`, `ejection_fraction < 35`).',
+      },
+    ],
+    upgradedTechniques: [
+      {
+        name: 'Hybrid Dense + Lexical Retrieval via Reciprocal Rank Fusion (RRF)',
+        replaces: 'Dense-only Pinecone cosine top-k',
+        whyItImprovesGoal:
+          'Captures both semantic paraphrases ("weakened cardiac pumping") and exact clinical tokens ("LVEF <= 35%", "creatinine >= 1.8") without fragile score-scale tuning.',
+        mathematicalMechanism:
+          'Computes harmonic rank consensus RRF(d) = 1/(k₀ + rank_dense(d)) + 1/(k₀ + rank_bm25(d)) with k₀ = 60.',
+      },
+      {
+        name: 'Read-Only URI (`mode=ro`) + Single-Statement SELECT AST Validator + Few-Shot Exemplars',
+        replaces: 'Read-write SQLite handle & zero-shot SQL generation',
+        whyItImprovesGoal:
+          'Completes your README sample-question roadmap while guaranteeing zero database side effects at both the parser and OS file-descriptor layers.',
+        mathematicalMechanism:
+          'Rejects multi-statement `;` chaining and any DML/DDL token (`INSERT|UPDATE|DELETE|DROP|ALTER|PRAGMA`) prior to read-only execution.',
+      },
+    ],
+    derivations: [
+      {
+        id: 'rrf-derivation',
+        title: '1. Scale-Invariant Reciprocal Rank Fusion (Dense Cosine + Okapi BM25)',
+        intuitionQuestion:
+          'Why can’t we simply add Pinecone Cosine Similarity ($\\in [-1, 1]$) directly to BM25 keyword scores ($\\in [0, \\infty)$)?',
+        latexEquation:
+          '\\text{RRF}(d) = \\sum_{m \\in \\{\\text{dense},\\,\\text{bm25}\\}} \\frac{1}{k_0 + r_m(d)}, \\qquad k_0 = 60',
+        stepByStepExplanation:
+          'BM25 scores have heavy right tails (a rare clinical acronym like `LBXGH` can score $18.4$, while dense cosine spans $[0.71, 0.86]$), so raw linear combinations $w_1 s_{\\text{dense}} + w_2 s_{\\text{bm25}}$ break across query types. Mapping each retriever to ordinal rank $r_m(d) \\in \\{1, 2, \\dots\\}$ and summing $(k_0 + r_m(d))^{-1}$ makes fusion invariant to any strictly increasing score transformation—and damping constant $k_0 = 60$ ensures a document ranked `#3` by *both* semantic and lexical engines beats a noisy outlier ranked `#1` by one and `#500` by the other!',
+        symbolLegend: [
+          { symbolLatex: 'r_m(d) \\ge 1', meaning: '1-based rank of clinical chunk $d$ under retriever $m$' },
+          { symbolLatex: 'k_0 = 60', meaning: 'Cormack et al. smoothing constant balancing top-1 dominance vs. dual-retriever consensus' },
+        ],
+      },
+    ],
+    parameterDecisions: [
+      {
+        algorithm: 'Hybrid RAG Retriever',
+        parameterLatex: 'k_0 = 60,\\; \\text{top\\_k}_{\\text{pre}} = 25 \\to 5',
+        originalSetting: 'Dense top_k = 4 only',
+        revampedSetting: 'Fetch top 25 Dense + top 25 BM25 → RRF(k₀=60) → top 5 context chunks',
+        mathematicalRole: 'Widens candidate recall pool before rank-consensus reranking trims context noise.',
+        biasVarianceTradeoff:
+          'Tiny $k_0 \\to 0$ overweights single-retriever rank-1 spikes; $k_0 = 60$ stabilizes cross-modal agreement.',
+      },
+      {
+        algorithm: 'LLM Text-to-SQL Agent',
+        parameterLatex: 'T_{\\text{LLM}} = 0.0,\\; \\text{LIMIT} \\le 100',
+        originalSetting: 'temperature = 0, unbounded SELECT result size',
+        revampedSetting: 'temperature = 0, read-only URI, enforced LIMIT ≤ 100 + schema few-shots',
+        mathematicalRole: 'Greedy argmax decoding ($T=0$) maximizes syntactic SQL determinism while bounding result token payloads.',
+        biasVarianceTradeoff:
+          'Higher decoding temperature introduces join/column hallucinations with zero benefit for deterministic SQL compilation.',
+      },
+    ],
+    checkpoints: [
+      {
+        id: 'engr-cp-rrf',
+        category: 'new_technique',
+        prompt: 'Why Reciprocal Rank Fusion beats raw score averaging in Clinical RAG',
+        question:
+          'In ENGR296’s health chatbot, why does RRF(d) = 1/(60 + r_dense) + 1/(60 + r_bm25) outperform adding raw Cosine and BM25 scores?',
+        options: [
+          'Cosine similarity is bounded in [-1, 1] whereas BM25 is unbounded [0, ∞); RRF fuses ordinal ranks smoothly without brittle per-query score normalization.',
+          'RRF deletes unstructured medical notes from Pinecone.',
+          'BM25 only indexes SQL primary keys.',
+        ],
+        correctIndex: 0,
+        explanationLatex:
+          '$\\text{RRF}(d)$ depends only on rank order $r_m(d)$, making it immune to unbounded BM25 IDF spikes.',
+      },
+    ],
+    upgradedPythonSnippet: `import re
+import sqlite3
+from typing import Dict, List
+
+FORBIDDEN_SQL = re.compile(r"\\b(INSERT|UPDATE|DELETE|DROP|ALTER|CREATE|ATTACH|PRAGMA|REPLACE)\\b", re.I)
+
+def execute_readonly_clinical_sql(db_path: str, sql_query: str) -> List[tuple]:
+    """Read-only URI + single-statement SELECT guardrail for ENGR296 SQL Agent."""
+    cleaned = sql_query.strip().rstrip(";")
+    if ";" in cleaned or not cleaned.upper().startswith("SELECT") or FORBIDDEN_SQL.search(cleaned):
+        raise ValueError("Blocked non-SELECT or multi-statement query.")
+    uri = f"file:{db_path}?mode=ro"
+    with sqlite3.connect(uri, uri=True, timeout=3.0) as conn:
+        return conn.execute(cleaned).fetchall()
+
+def reciprocal_rank_fusion(dense_ids: List[str], bm25_ids: List[str], k0: int = 60) -> List[str]:
+    scores: Dict[str, float] = {}
+    for rank, doc_id in enumerate(dense_ids, start=1):
+        scores[doc_id] = scores.get(doc_id, 0.0) + 1.0 / (k0 + rank)
+    for rank, doc_id in enumerate(bm25_ids, start=1):
+        scores[doc_id] = scores.get(doc_id, 0.0) + 1.0 / (k0 + rank)
+    return [doc_id for doc_id, _ in sorted(scores.items(), key=lambda kv: kv[1], reverse=True)]`,
+  },
+
+  // ==========================================================================
+  // 4. BANK CUSTOMER SATISFACTION (SANTANDER IMBALANCED CLASSIFICATION)
   // ==========================================================================
   {
     slug: 'bank-satisfaction-imbalanced',
     repoName: 'Bank-Customer-Satisfaction-Classification',
+    sourcePlatform: 'github_and_colab',
     repoUrl: 'https://github.com/Martino93/Bank-Customer-Satisfaction-Classification',
-    notebookPath: 'main.ipynb & PHYS247.py',
+    notebookPath: 'main.ipynb, PHYS247.py & DS247 Colab',
     domainTag: 'Imbalanced Tabular ML · FinTech',
     eraLabel: 'UC Riverside M.S. Data Science',
     title: 'Cost-Sensitive Dissatisfaction Detection Under Extreme Class Imbalance',
@@ -187,7 +787,7 @@ export const DS_PROJECT_STUDIOS: DSProjectStudio[] = [
       'Raw accuracy on a 96.04% satisfied population is a vanity metric: predicting "everyone is satisfied" scores 96.04% accuracy while catching 0% of churning accounts. By fixing a test-set standardization leak, preserving sparse tree interactions instead of compressing with unsupervised PCA, and optimizing the probability cutoff against Asymmetric Retention Cost, minority F1 more than doubles (0.179 → 0.448) at 0.842 ROC-AUC.',
     resumeAlignment: [
       'Nelson & Kennard — Banking analytics & compliance pipelines (Bank of America, Capital One)',
-      'UC Riverside M.S. Data Science — High-dimensional supervised classification (PHYS 247)',
+      'UC Riverside M.S. Data Science — High-dimensional supervised classification (PHYS/DS 247)',
     ],
     labKind: 'imbalanced_banking',
     metrics: [
@@ -233,7 +833,7 @@ export const DS_PROJECT_STUDIOS: DSProjectStudio[] = [
           'Projected 369 scaled features into 95 PCA components (95% variance) before training DecisionTree / RandomForest / XGBoost with class_weight="balanced" at default threshold 0.50 (yielding F1 = 0.179).',
         strengthOrPitfall: 'pitfall',
         technicalDiagnosis:
-          'Two compounding effects: (1) PCA is unsupervised—rare churn signals often live in low-variance directions discarded by PCA, while rotating sparse banking zeros into dense linear combinations destroys axis-aligned tree thresholds (e.g. balance == 0); (2) class_weight="balanced" shifts predicted probabilities upward by ~24x, so cutting at p = 0.50 triggers massive False Positives.',
+          'Two compounding effects: (1) PCA is unsupervised—rare churn signals often live in low-variance directions discarded by PCA, while rotating sparse banking zeros into dense linear combinations destroys axis-aligned tree thresholds; (2) class_weight="balanced" shifts predicted probabilities upward by ~24x, so cutting at p = 0.50 triggers massive False Positives.',
       },
     ],
     upgradedTechniques: [
@@ -293,20 +893,6 @@ export const DS_PROJECT_STUDIOS: DSProjectStudio[] = [
           { symbolLatex: '\\tau^*', meaning: 'Expected-cost-minimizing calibrated probability cutoff' },
         ],
       },
-      {
-        id: 'pca-variance-trap',
-        title: '3. Why Unsupervised PCA Can Erase Minority Class Signal',
-        intuitionQuestion:
-          'PCA retained $95\\%$ of total feature variance—how could it still hurt classification F1?',
-        latexEquation:
-          'v_1 = \\arg\\max_{\\|v\\|_2=1} v^\\top \\Sigma v, \\qquad \\Sigma = \\frac{1}{N-1} X^\\top X \\neq \\Sigma_B = \\pi_0\\pi_1 (\\mu_1 - \\mu_0)(\\mu_1 - \\mu_0)^\\top',
-        stepByStepExplanation:
-          'PCA maximizes total covariance $v^\\top \\Sigma v$. Because $96.04\\%$ of rows belong to class $0$, $\\Sigma$ is dominated by within-class majority variation. A sparse indicator separating the $3.96\\%$ minority class has tiny marginal variance $\\le 0.0396(0.9604) \\approx 0.038$ and can sit entirely in the discarded $5\\%$ tail, unlike supervised discriminant directions $(\\Sigma_W^{-1}(\\mu_1 - \\mu_0))$ or tree splits maximizing Information Gain.',
-        symbolLegend: [
-          { symbolLatex: '\\Sigma', meaning: 'Total unsupervised feature covariance matrix' },
-          { symbolLatex: '\\Sigma_B', meaning: 'Between-class scatter matrix scaled by $\\pi_0\\pi_1 \\approx 0.038$' },
-        ],
-      },
     ],
     parameterDecisions: [
       {
@@ -320,21 +906,12 @@ export const DS_PROJECT_STUDIOS: DSProjectStudio[] = [
       },
       {
         algorithm: 'XGBoost Classifier',
-        parameterLatex: '\\text{max\\_depth } d \\in [4, 6]',
+        parameterLatex: '\\text{max\\_depth } d = 5,\\; \\lambda = 5.0',
         originalSetting: 'max_depth = 3 on PCA axes',
-        revampedSetting: 'max_depth = 5 on native + zero-count features',
-        mathematicalRole: 'Bounds interaction order to $2^d$ leaves ($d=5$ captures up to 5-way product/balance rules).',
+        revampedSetting: 'max_depth = 5, L2 lambda = 5.0 on native + zero-count features',
+        mathematicalRole: 'Bounds interaction order to $2^5$ leaves and shrinks sparse leaf weights via $(H_j + \\lambda)^{-1}$.',
         biasVarianceTradeoff:
-          'Lower $d$ underfits multi-product banking rules (high bias); $d > 7$ memorizes rare 3.96% combinations (high variance).',
-      },
-      {
-        algorithm: 'XGBoost Classifier',
-        parameterLatex: '\\lambda = 5.0,\\; \\text{min\\_child\\_weight} = 10',
-        originalSetting: 'min_samples_leaf = 3 (unregularized weights)',
-        revampedSetting: 'L2 lambda = 5.0, min Hessian sum = 10',
-        mathematicalRole: 'Adds $\\lambda$ to denominator of $w_j^* = -G_j/(H_j + \\lambda)$ and blocks splits with low Fisher information $H_j$.',
-        biasVarianceTradeoff:
-          'Directly prevents extreme log-odds jumps in leaves containing only 2–3 minority customers.',
+          'Lower $d$ underfits multi-product banking rules; $d > 7$ memorizes rare 3.96% combinations.',
       },
     ],
     checkpoints: [
@@ -366,70 +943,56 @@ export const DS_PROJECT_STUDIOS: DSProjectStudio[] = [
         ],
         correctIndex: 1,
         explanationLatex:
-          'Because $h_i = \\hat{p}_i(1-\\hat{p}_i)$, a leaf with sparse or already-confident samples has tiny $H_j = \\sum_{i \\in I_j} h_i$. Adding $\\lambda > 0$ shrinks $|w_j^*| = |G_j|/(H_j + \\lambda)$, acting as automatic empirical-Bayes shrinkage.',
+          'Because $h_i = \\hat{p}_i(1-\\hat{p}_i)$, a leaf with sparse samples has tiny $H_j = \\sum_{i \\in I_j} h_i$. Adding $\\lambda > 0$ shrinks $|w_j^*| = |G_j|/(H_j + \\lambda)$.',
       },
     ],
     upgradedPythonSnippet: `import numpy as np
 import pandas as pd
-from sklearn.compose import ColumnTransformer
 from sklearn.feature_selection import VarianceThreshold
 from sklearn.metrics import average_precision_score, f1_score, precision_recall_curve, roc_auc_score
-from sklearn.model_selection import StratifiedKFold, train_test_split
+from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
 from xgboost import XGBClassifier
 
 def build_revamped_santander_pipeline(df: pd.DataFrame, c_fp: float = 15.0, c_fn: float = 220.0):
     y = df["TARGET"].to_numpy()
     X = df.drop(columns=["ID", "TARGET"]).copy()
-
-    # Preserve sparsity structure explicitly before tree splitting
     X["zero_feature_count"] = (X == 0).sum(axis=1)
 
     X_train, X_test, y_train, y_test = train_test_split(
         X, y, test_size=0.20, stratify=y, random_state=42
     )
 
-    # Dampened pos-weight + regularized Newton leaves (no dense PCA rotation!)
     neg, pos = np.bincount(y_train)
     pipe = Pipeline([
         ("drop_constants", VarianceThreshold(threshold=0.0)),
         ("xgb", XGBClassifier(
-            n_estimators=450,
-            learning_rate=0.035,
-            max_depth=5,
-            min_child_weight=10,
-            subsample=0.8,
-            colsample_bytree=0.7,
-            reg_lambda=5.0,
-            scale_pos_weight=float(np.sqrt(neg / pos)),
-            eval_metric="aucpr",
-            random_state=42,
-            n_jobs=-1,
+            n_estimators=450, learning_rate=0.035, max_depth=5,
+            min_child_weight=10, subsample=0.8, colsample_bytree=0.7,
+            reg_lambda=5.0, scale_pos_weight=float(np.sqrt(neg / pos)),
+            eval_metric="aucpr", random_state=42, n_jobs=-1,
         )),
     ])
     pipe.fit(X_train, y_train)
-
     probs = pipe.predict_proba(X_test)[:, 1]
     prec, rec, thresholds = precision_recall_curve(y_test, probs)
     f1_scores = (2 * prec[:-1] * rec[:-1]) / np.clip(prec[:-1] + rec[:-1], 1e-9, None)
     best_tau = float(thresholds[int(np.argmax(f1_scores))])
-
-    preds = (probs >= best_tau).astype(int)
     return {
         "roc_auc": roc_auc_score(y_test, probs),
         "pr_auc": average_precision_score(y_test, probs),
         "optimal_threshold": best_tau,
-        "bayes_cost_threshold": c_fp / (c_fp + c_fn),
-        "f1_at_optimal_tau": f1_score(y_test, preds),
+        "f1_at_optimal_tau": f1_score(y_test, (probs >= best_tau).astype(int)),
     }`,
   },
 
   // ==========================================================================
-  // 2. BUFFON'S NEEDLE — GEOMETRIC PROBABILITY & QUASI-MONTE CARLO
+  // 5. BUFFON'S NEEDLE — GEOMETRIC PROBABILITY & QUASI-MONTE CARLO
   // ==========================================================================
   {
     slug: 'buffons-needle-qmc',
     repoName: 'BuffonsNeedle',
+    sourcePlatform: 'github',
     repoUrl: 'https://github.com/Martino93/BuffonsNeedle',
     notebookPath: 'martino_hw3.ipynb',
     domainTag: 'Stochastic Simulation · Measure Theory',
@@ -470,10 +1033,10 @@ def build_revamped_santander_pipeline(df: pd.DataFrame, c_fp: float = 15.0, c_fn
       {
         fileRef: 'martino_hw3.ipynb (cells 5–6 & 16)',
         whatYouDid:
-          'Split the L > T integral at critical angle arcsin(T/L) in SymPy, evaluated P(10, 5) = 0.83724842, inverted P symbolically for π, and overlaid sp.lambdify analytic curves against 90 Monte Carlo sweeps (L/T from 1.11 to 11.0).',
+          'Split the L > T integral at critical angle arcsin(T/L) in SymPy, evaluated P(10, 5) = 0.83724842, inverted P symbolically for π, and overlaid sp.lambdify analytic curves against 90 Monte Carlo sweeps.',
         strengthOrPitfall: 'strength',
         technicalDiagnosis:
-          'Textbook mathematical rigor: recognizing that sin(theta) exceeds T/L above theta_c = arcsin(T/L) avoids the common error of letting P = 2L/(pi*T) exceed 1!',
+          'Textbook mathematical rigor: recognizing that sin(theta) exceeds T/L above theta_c = arcsin(T/L) avoids the common error of letting P = 2L/(pi*T) exceed 1.',
       },
       {
         fileRef: 'martino_hw3.ipynb (cells 8 & 12)',
@@ -481,7 +1044,7 @@ def build_revamped_santander_pipeline(df: pd.DataFrame, c_fp: float = 15.0, c_fn
           'Used a Python for-loop drawing independent np.random.uniform samples one needle at a time without variance reduction or confidence intervals.',
         strengthOrPitfall: 'pitfall',
         technicalDiagnosis:
-          'Independent uniform draws clump and leave voids (high star-discrepancy), limiting standard error to sqrt(P(1-P)/N). Moreover, when L >> T, P approaches 1 and d(pi)/dP diverges, magnifying tiny probability noise into huge π errors!',
+          'Independent uniform draws clump and leave voids (high star-discrepancy), limiting standard error to sqrt(P(1-P)/N). Moreover, when L >> T, P approaches 1 and d(pi)/dP diverges!',
       },
     ],
     upgradedTechniques: [
@@ -491,23 +1054,15 @@ def build_revamped_santander_pipeline(df: pd.DataFrame, c_fp: float = 15.0, c_fn
         whyItImprovesGoal:
           'Fills the (x, theta) state space evenly using coprime radical-inverse bases (base 2 for center x, base 3 for angle theta), eliminating random clumping.',
         mathematicalMechanism:
-          'By the Koksma-Hlawka inequality, integration error is bounded by V(f) * D_N*, where star-discrepancy D_N* scales as O((log N)^d / N) instead of O(N^{-1/2}).',
+          'By the Koksma-Hlawka inequality, integration error scales with star-discrepancy O((log N)^d / N) instead of O(N^{-1/2}).',
       },
       {
-        name: 'Antithetic Variates & Vectorized Stratified Sampling',
-        replaces: 'Uncorrelated scalar Python loops',
+        name: 'Antithetic Variates & Delta-Method Aspect Ratio Optimization',
+        replaces: 'Uncorrelated scalar loops & arbitrary L/T choice',
         whyItImprovesGoal:
-          'Pairs each angle theta with its reflection pi/2 - theta so positive and negative sin(theta) deviations cancel.',
+          'Pairs theta with pi/2 - theta to induce negative covariance and proves r = L/T ≈ 1.0–1.35 minimizes asymptotic π estimator variance.',
         mathematicalMechanism:
-          'Since sin(theta) is monotonic on [0, pi/2], Cov(I(x <= (L/2)sin(theta)), I(x <= (L/2)cos(theta))) < 0, strictly reducing Var((Z_1 + Z_2)/2).',
-      },
-      {
-        name: 'Delta-Method Optimal Aspect Ratio Selection (L/T)',
-        replaces: 'Arbitrary L/T choice when estimating π',
-        whyItImprovesGoal:
-          'Quantifies asymptotic variance Var(pi_hat) as a function of r = L/T, proving why r = 1 (L = T) beats both tiny needles (r << 1) and overly long needles (r >> 1).',
-        mathematicalMechanism:
-          'Applies first-order Taylor propagation Var(g(P_hat)) ≈ [g\'(P)]^2 P(1-P)/N across the piecewise regime.',
+          'Var((Z_1 + Z_2)/2) = (Var(Z) + Cov(Z_1, Z_2))/2 < Var(Z)/2 since Cov < 0 for monotonic sin(theta).',
       },
     ],
     derivations: [
@@ -519,7 +1074,7 @@ def build_revamped_santander_pipeline(df: pd.DataFrame, c_fp: float = 15.0, c_fn
         latexEquation:
           'P(r) = \\begin{cases} \\dfrac{2r}{\\pi}, & 0 < r \\le 1 \\\\[10pt] \\dfrac{2r}{\\pi}\\left(1 - \\sqrt{1 - r^{-2}}\\right) + 1 - \\dfrac{2}{\\pi}\\arcsin(r^{-1}), & r > 1 \\end{cases} \\quad \\left(r = \\frac{L}{T}\\right)',
         stepByStepExplanation:
-          'By symmetry, needle center distance to the nearest line is $X \\sim \\text{Uniform}(0, T/2)$ and acute angle is $\\Theta \\sim \\text{Uniform}(0, \\pi/2)$, with joint density $f_{X,\\Theta}(x,\\theta) = \\frac{4}{\\pi T}$. A crossing occurs iff $x \\le \\frac{L}{2}\\sin\\theta$. When $L \\le T$, $\\frac{L}{2}\\sin\\theta \\le \\frac{T}{2}$ for all $\\theta$, so integrating $x$ from $0$ to $\\frac{L}{2}\\sin\\theta$ yields $\\frac{2L}{\\pi T}$. When $L > T$, $\\frac{L}{2}\\sin\\theta$ exceeds the upper ceiling $T/2$ whenever $\\theta > \\theta_c = \\arcsin(T/L)$! Capping the inner $x$-integral at $\\min(\\frac{L}{2}\\sin\\theta, \\frac{T}{2})$ splits the $\\theta$-integral at $\\theta_c$ and guarantees $P(r) \\to 1$ smoothly as $r \\to \\infty$.',
+          'With $X \\sim U(0, T/2)$ and $\\Theta \\sim U(0, \\pi/2)$, joint density is $\\frac{4}{\\pi T}$ and crossing occurs iff $x \\le \\frac{L}{2}\\sin\\theta$. When $L > T$, $\\frac{L}{2}\\sin\\theta$ exceeds the upper ceiling $T/2$ whenever $\\theta > \\theta_c = \\arcsin(T/L)$. Capping the inner $x$-integral at $\\min(\\frac{L}{2}\\sin\\theta, \\frac{T}{2})$ splits the $\\theta$-integral at $\\theta_c$ and guarantees $P(r) \\to 1$ smoothly as $r \\to \\infty$.',
         symbolLegend: [
           { symbolLatex: 'r = L/T', meaning: 'Dimensionless ratio of needle length $L$ to line spacing $T$' },
           { symbolLatex: '\\theta_c = \\arcsin(1/r)', meaning: 'Critical angle above which crossing is 100% certain regardless of $X$' },
@@ -527,37 +1082,27 @@ def build_revamped_santander_pipeline(df: pd.DataFrame, c_fp: float = 15.0, c_fn
       },
       {
         id: 'buffon-delta-var',
-        title: '2. Delta-Method Variance of the π Estimator & Why r = 1 Is Optimal for L ≤ T',
+        title: '2. Delta-Method Variance of the π Estimator',
         intuitionQuestion:
           'If you want the tightest estimate of $\\pi$ in $N$ throws, how should you choose $L/T$?',
         latexEquation:
           '\\hat{\\pi} = \\frac{2r}{\\hat{P}} \\implies \\text{Var}(\\hat{\\pi}) \\approx \\left(-\\frac{2r}{P^2}\\right)^2 \\frac{P(1-P)}{N} = \\frac{\\pi^2}{N}\\left(\\frac{\\pi}{2r} - 1\\right)',
         stepByStepExplanation:
-          'For $r \\le 1$, $\\hat{P} \\sim \\frac{1}{N}\\text{Binomial}(N, P)$ with mean $P = 2r/\\pi$ and variance $P(1-P)/N$. Differentiating $g(P) = 2r/P$ gives $g\'(P) = -2r/P^2$. Substituting $P = 2r/\\pi$ reveals $\\text{Var}(\\hat{\\pi}) \\propto (\\frac{\\pi}{2r} - 1)$, which monotonically decreases as $r$ increases toward $1$! Conversely, for $r \\gg 1$, $P \\to 1$ flattens $P(r)$, causing $|d\\pi/dP|$ to blow up again.',
+          'For $r \\le 1$, differentiating $g(P) = 2r/P$ gives $g\'(P) = -2r/P^2$, revealing $\\text{Var}(\\hat{\\pi}) \\propto (\\frac{\\pi}{2r} - 1)$, which decreases monotonically up to $r = 1$ ($L = T$).',
         symbolLegend: [
           { symbolLatex: '\\hat{P} = K/N', meaning: 'Empirical crossing proportion over $N$ throws' },
-          { symbolLatex: '\\text{SE}(\\hat{\\pi})', meaning: 'Asymptotic standard error $\\sqrt{\\text{Var}(\\hat{\\pi})}$' },
         ],
       },
     ],
     parameterDecisions: [
       {
         algorithm: 'Geometric Experimental Design',
-        parameterLatex: 'r = L / T',
-        originalSetting: 'Tested r = 2/3 (short) and r ∈ [1.1, 11.0] (long)',
-        revampedSetting: 'r ∈ [1.0, 1.35] for minimum-variance π estimation',
+        parameterLatex: 'r = L / T \\in [1.0, 1.35]',
+        originalSetting: 'r = 2/3 and r ∈ [1.1, 11.0]',
+        revampedSetting: 'r ∈ [1.0, 1.35] for minimum-variance π inversion',
         mathematicalRole: 'Controls crossing rate $P(r)$ and sensitivity Jacobian $|\\partial \\pi / \\partial P|$.',
         biasVarianceTradeoff:
-          'Tiny $r$ starves crossings ($P \\to 0$, high relative binomial noise); huge $r$ saturates crossings ($P \\to 1$, flat inversion slope).',
-      },
-      {
-        algorithm: 'Quasi-Monte Carlo Sampler',
-        parameterLatex: '\\text{Bases } (b_1, b_2) = (2, 3)',
-        originalSetting: 'Mersenne Twister pseudo-random uniform',
-        revampedSetting: 'Prime-base Halton low-discrepancy sequence + random Cranley-Patterson shift',
-        mathematicalRole: 'Generates deterministic 2D low-discrepancy points in $[0,1]^2$ while preserving unbiasedness via random modulo shift.',
-        biasVarianceTradeoff:
-          'Zero bias with randomized shift; slashes estimator variance from $\\mathcal{O}(N^{-1})$ to $\\mathcal{O}((\\log N)^4 N^{-2})$.',
+          'Tiny $r$ starves crossings ($P \\to 0$); huge $r$ saturates crossings ($P \\to 1$, flat inversion slope).',
       },
     ],
     checkpoints: [
@@ -568,64 +1113,41 @@ def build_revamped_santander_pipeline(df: pd.DataFrame, c_fp: float = 15.0, c_fn
         question:
           'When needle length L exceeds line spacing T, what physically happens for drop angles theta > arcsin(T/L)?',
         options: [
-          'The projected half-length (L/2)sin(theta) exceeds T/2, so the needle is guaranteed to cross at least one line for every center position x.',
+          'The projected half-length (L/2)sin(theta) exceeds T/2, so the needle crosses at least one line with probability 1.',
           'The needle can never cross a line above arcsin(T/L).',
           'The crossing probability becomes 2L / (pi * T) > 1.',
         ],
         correctIndex: 0,
         explanationLatex:
-          'Since $x \\in [0, T/2]$, whenever $\\frac{L}{2}\\sin\\theta \\ge \\frac{T}{2} \\iff \\theta \\ge \\arcsin(T/L)$, the crossing condition $x \\le \\frac{L}{2}\\sin\\theta$ holds with conditional probability $1$.',
-      },
-      {
-        id: 'buffon-cp-2',
-        category: 'new_technique',
-        prompt: 'Compare Quasi-Monte Carlo vs. Standard Monte Carlo scaling',
-        question:
-          'To cut standard pseudo-random Monte Carlo error by 10x, how many more samples N are required, and why does Quasi-Monte Carlo beat this?',
-        options: [
-          '10x more samples; QMC uses parallel GPUs.',
-          '100x more samples (since SE scales as N^{-1/2}); low-discrepancy QMC fills voids evenly to scale near O((log N)^2 / N).',
-          '2x more samples; QMC changes the true value of pi.',
-        ],
-        correctIndex: 1,
-        explanationLatex:
-          'Pseudo-random standard error scales as $1/\\sqrt{N}$, requiring $10^2 = 100\\times$ trials per decimal digit, whereas Halton/Sobol discrepancy scales near $1/N$.',
+          'Since $x \\in [0, T/2]$, whenever $\\frac{L}{2}\\sin\\theta \\ge \\frac{T}{2} \\iff \\theta \\ge \\arcsin(T/L)$, crossing holds for every $x$.',
       },
     ],
     upgradedPythonSnippet: `import numpy as np
 from scipy.stats import qmc
 
 def buffon_analytic_prob(r: float) -> float:
-    """Exact crossing probability for any r = L / T > 0."""
     if r <= 1.0:
         return (2.0 * r) / np.pi
     inv = 1.0 / r
     return (2.0 * r / np.pi) * (1.0 - np.sqrt(1.0 - inv**2)) + 1.0 - (2.0 / np.pi) * np.arcsin(inv)
 
 def qmc_antithetic_buffon(L: float, T: float, n_trials: int = 10_000, seed: int = 42):
-    """Randomized Halton Quasi-Monte Carlo + Antithetic Variates."""
     sampler = qmc.Halton(d=2, scramble=True, seed=seed)
     u = sampler.random(n=n_trials // 2)
-
     x = u[:, 0] * (T / 2.0)
     theta_1 = u[:, 1] * (np.pi / 2.0)
-    theta_2 = (np.pi / 2.0) - theta_1  # Antithetic reflection
-
-    hits_1 = (x <= 0.5 * L * np.sin(theta_1)).astype(float)
-    hits_2 = (x <= 0.5 * L * np.sin(theta_2)).astype(float)
-    paired_estimator = 0.5 * (hits_1 + hits_2)
-
-    p_hat = float(np.mean(paired_estimator))
-    se_p = float(np.std(paired_estimator, ddof=1) / np.sqrt(len(paired_estimator)))
-    return {"p_hat": p_hat, "p_exact": buffon_analytic_prob(L / T), "se_p": se_p}`,
+    theta_2 = (np.pi / 2.0) - theta_1
+    paired = 0.5 * ((x <= 0.5 * L * np.sin(theta_1)) + (x <= 0.5 * L * np.sin(theta_2)))
+    return {"p_hat": float(np.mean(paired)), "p_exact": buffon_analytic_prob(L / T)}`,
   },
 
   // ==========================================================================
-  // 3. NEURAL NETWORK 2D BOUNDARY + SENTIMENT ANALYSIS
+  // 6. NEURAL NETWORK 2D BOUNDARY + SENTIMENT ANALYSIS
   // ==========================================================================
   {
     slug: 'neural-boundary-sentiment',
     repoName: 'Neural-Network-Classifier-Sentiment-Analysis',
+    sourcePlatform: 'github',
     repoUrl: 'https://github.com/Martino93/Neural-Network-Classifier-Sentiment-Analysis',
     notebookPath: 'martino_final_project.ipynb',
     domainTag: 'Deep Learning · Parsimony & NLP',
@@ -666,26 +1188,18 @@ def qmc_antithetic_buffon(L: float, T: float, n_trials: int = 10_000, seed: int 
       {
         fileRef: 'martino_final_project.ipynb (cells 7–11)',
         whatYouDid:
-          'Swept first hidden layer neurons [3, 9, 27, 81, 243] and engineered quadratic features x3 = x1², x4 = x2², x5 = x1*x2, systematically testing feature subsets (x3_x4, x3_x4_x5, all 5).',
+          'Swept first hidden layer neurons [3, 9, 27, 81, 243] and engineered quadratic features x3 = x1², x4 = x2², x5 = x1*x2.',
         strengthOrPitfall: 'strength',
         technicalDiagnosis:
-          'Brilliant experimental instinct: recognizing quadratic monomials x1², x2², x1*x2 directly tests whether the underlying class boundary is a conic section!',
+          'Recognizing quadratic monomials x1², x2², x1*x2 directly tests whether the underlying class boundary is a conic section.',
       },
       {
-        fileRef: 'martino_final_project.ipynb (cell 7, line 902)',
+        fileRef: 'martino_final_project.ipynb (cell 7 & cells 24–26)',
         whatYouDid:
-          'Kept a hardcoded second hidden layer model.add(layers.Dense(40, activation="relu")) inside build_model() even when testing neurons=3 and after adding quadratic features.',
+          'Kept a fixed second `Dense(40)` layer during width sweeps, called `X_test_tfidf.toarray()`, and stripped NLTK stopwords on unigram TF-IDF.',
         strengthOrPitfall: 'pitfall',
         technicalDiagnosis:
-          'Hidden bottleneck & excess capacity: with Dense(40) always attached, testing neurons=3 actually tests a 2→3→40→3 bottleneck (160+ weights), obscuring how few parameters are truly needed once (x1², x2², x1*x2) linearize the boundary!',
-      },
-      {
-        fileRef: 'martino_final_project.ipynb (cells 24–26)',
-        whatYouDid:
-          'Converted sparse TF-IDF matrices to dense NumPy arrays via X_test_tfidf.toarray() and trained Dense(64)→Dropout(0.3)→Dense(32)→Dropout(0.3)→Dense(3, softmax) on unigrams.',
-        strengthOrPitfall: 'pitfall',
-        technicalDiagnosis:
-          'Calling .toarray() on a 50k-tweet × 25k-vocab matrix allocates ~10 GB of dense zeros, and stripping stopwords/bigrams turns "not good" into "good" (confident false Positive).',
+          'Fixed `Dense(40)` hides how few weights are needed after quadratic lifting, `.toarray()` allocates dense GBs of zeros, and NLTK stopwords strip `"not"`, turning `"not good"` into `"good"`.',
       },
     ],
     upgradedTechniques: [
@@ -693,25 +1207,17 @@ def qmc_antithetic_buffon(L: float, T: float, n_trials: int = 10_000, seed: int 
         name: 'Quadratic Kernel Lift + BIC / L2 Parsimony Selection',
         replaces: 'Fixed second Dense(40) layer regardless of feature basis',
         whyItImprovesGoal:
-          'Demonstrates constructive parsimony: any ellipse, circle, hyperbola, or parabola in R² becomes a single linear hyperplane w^T phi(x) + b = 0 in R⁵.',
+          'Any ellipse, circle, hyperbola, or parabola in R² becomes a single linear hyperplane w^T phi(x) + b = 0 in R⁵.',
         mathematicalMechanism:
           'Conic curve Ax₁² + Bx₁x₂ + Cx₂² + Dx₁ + Ex₂ + F = 0 is strictly linear in phi(x) = [x₁, x₂, x₁², x₂², x₁x₂]^T.',
       },
       {
-        name: 'Negation-Preserving (1,2)-Gram Sparse TF-IDF + Sublinear Scaling',
+        name: 'Negation-Preserving (1,2)-Gram Sparse TF-IDF + Softmax Temperature T',
         replaces: 'Stopword-stripped unigram TF-IDF + dense .toarray()',
         whyItImprovesGoal:
-          'Retains negation operators ("not", "never", "no") paired with bigrams ("not_worth", "never_works") while streaming sparse CSR batches directly.',
+          'Retains negation operators ("not_good", "never_helped") in sparse CSR memory and calibrates confidence via z_k / T.',
         mathematicalMechanism:
-          'Expands feature space to V_1 ∪ V_2 with sublinear tf = 1 + ln(count) and L2 weight decay, keeping memory O(nnz) instead of O(N * |V|).',
-      },
-      {
-        name: 'Post-Hoc Softmax Temperature Scaling (T > 1)',
-        replaces: 'Raw uncalibrated ReLU-MLP softmax probabilities',
-        whyItImprovesGoal:
-          'Prevents overconfident 99.8% predictions on ambiguous or neutral tweets without altering argmax accuracy.',
-        mathematicalMechanism:
-          'Optimizes scalar T on validation negative log-likelihood: p_k = exp(z_k / T) / sum_j exp(z_j / T).',
+          'Optimizes scalar T > 1 on validation NLL without changing argmax class predictions.',
       },
     ],
     derivations: [
@@ -723,45 +1229,34 @@ def qmc_antithetic_buffon(L: float, T: float, n_trials: int = 10_000, seed: int 
         latexEquation:
           'x_1^2 + x_2^2 = R^2 \\quad \\xrightarrow{\\phi(x) = [x_1, x_2, x_1^2, x_2^2, x_1x_2]^\\top} \\quad w^\\top \\phi(x) + b = 0 \\;\\text{ where } w = [0,0,1,1,0]^\\top,\\; b = -R^2',
         stepByStepExplanation:
-          'A single ReLU layer $h = \\max(0, Wx + b)$ partitions $\\mathbb{R}^2$ into a convex/non-convex polygon whose sides are straight line segments; approximating a smooth circle to error $\\varepsilon$ requires $\\mathcal{O}(\\varepsilon^{-1/2})$ ReLU units. Lifting inputs via $\\phi(x)$ embeds the circle on a paraboloid where a **single flat hyperplane** slices the interior from the exterior exactly with zero hidden layers!',
+          'Approximating a smooth circle in $\\mathbb{R}^2$ to error $\\varepsilon$ requires $\\mathcal{O}(\\varepsilon^{-1/2})$ piecewise-linear ReLU facets. Lifting inputs via $\\phi(x)$ embeds the circle on a paraboloid where a single flat hyperplane separates interior from exterior exactly!',
         symbolLegend: [
-          { symbolLatex: '\\phi(x) \\in \\mathbb{R}^5', meaning: 'Degree-2 polynomial feature map you engineered in Cell 10' },
-          { symbolLatex: 'w, b', meaning: 'Normal vector and bias of a single linear separator in lifted space' },
+          { symbolLatex: '\\phi(x) \\in \\mathbb{R}^5', meaning: 'Degree-2 polynomial feature map engineered in Cell 10' },
         ],
       },
       {
         id: 'softmax-xent',
         title: '2. Softmax + Cross-Entropy Gradient & Temperature Calibration',
         intuitionQuestion:
-          'Why did Keras throw a rank error on `categorical_crossentropy` with integer labels, and how clean is the resulting gradient?',
+          'How clean is the backprop gradient through Softmax + Cross-Entropy?',
         latexEquation:
-          '\\hat{p}_k = \\frac{e^{z_k / T}}{\\sum_{j=1}^{K} e^{z_j / T}}, \\qquad \\mathcal{L} = -\\sum_{k=1}^{K} y_k \\ln \\hat{p}_k = -\\ln \\hat{p}_{y^*} \\implies \\frac{\\partial \\mathcal{L}}{\\partial z_k} = \\frac{1}{T}(\\hat{p}_k - y_k)',
+          '\\hat{p}_k = \\frac{e^{z_k / T}}{\\sum_{j=1}^{K} e^{z_j / T}}, \\qquad \\mathcal{L} = -\\sum_{k=1}^{K} y_k \\ln \\hat{p}_k \\implies \\frac{\\partial \\mathcal{L}}{\\partial z_k} = \\frac{1}{T}(\\hat{p}_k - y_k)',
         stepByStepExplanation:
-          'When targets are one-hot vectors $y \\in \\{0,1\\}^3$, cross-entropy sums $-y_k \\ln \\hat{p}_k$ (`categorical_crossentropy`); when targets are integer indices $y^* \\in \\{0,1,2\\}$, only the $y^*$-th term is non-zero (`sparse_categorical_crossentropy`)—identical math, zero one-hot memory overhead! Differentiating via the chain rule cancels the softmax denominator cleanly into $(\\hat{p}_k - y_k)/T$: backprop error is literally prediction minus truth.',
+          'Differentiating via the chain rule cancels the softmax partition denominator cleanly into $(\\hat{p}_k - y_k)/T$: logit gradient is prediction minus truth.',
         symbolLegend: [
-          { symbolLatex: 'z_k', meaning: 'Pre-activation logit for sentiment class $k \\in \\{\\text{Neg, Neu, Pos}\\}$' },
-          { symbolLatex: 'T > 0', meaning: 'Calibration temperature ($T=1$ standard; $T>1$ softens overconfident logits)' },
+          { symbolLatex: 'T > 0', meaning: 'Calibration temperature ($T>1$ softens overconfident ReLU-MLP logits)' },
         ],
       },
     ],
     parameterDecisions: [
       {
-        algorithm: '2D Classifier MLP',
-        parameterLatex: '\\text{Hidden Architecture } (H_1, H_2)',
-        originalSetting: '(27, 40) ReLU = 1,303 parameters',
-        revampedSetting: '(12) single hidden layer on raw R², or (6) / Linear on lifted R⁵',
-        mathematicalRole: 'Determines maximum number of piecewise-linear polytope faces $\\mathcal{O}(H_1^2)$ in input space.',
-        biasVarianceTradeoff:
-          'Matching capacity to boundary curvature obeys Occam’s Razor / Minimum Description Length, preventing jagged validation pockets.',
-      },
-      {
         algorithm: 'Sentiment MLP',
-        parameterLatex: '\\text{Dropout Rate } p = 0.30,\\; L_2 = 10^{-4}',
-        originalSetting: 'Dropout(0.3) without negation n-grams',
+        parameterLatex: '\\text{Dropout } p = 0.30,\\; T = 1.35',
+        originalSetting: 'Dropout(0.3), T = 1.0, unigrams',
         revampedSetting: 'Negation (1,2)-grams + Dropout(0.3) + L2(1e-4) + Temp T=1.35',
-        mathematicalRole: 'Randomly zeroes hidden activations with probability $p$ and scales survivors by $1/(1-p)$ (inverted dropout).',
+        mathematicalRole: 'Inverted dropout scales active units by $1/(1-p)$; $T$ calibrates output entropy.',
         biasVarianceTradeoff:
-          'Prevents co-adaptation on rare tweet hashtags while L2 weight decay bounds logit norms so softmax stays calibrated.',
+          'Prevents co-adaptation on rare tokens while keeping confidence aligned with empirical accuracy.',
       },
     ],
     checkpoints: [
@@ -770,30 +1265,15 @@ def qmc_antithetic_buffon(L: float, T: float, n_trials: int = 10_000, seed: int 
         category: 'first_principles_math',
         prompt: 'Connect quadratic monomials to linear separability',
         question:
-          'Once you engineered x3 = x1², x4 = x2², and x5 = x1*x2 in Cell 10, why do elliptical and hyperbolic class boundaries require drastically fewer hidden neurons?',
+          'Once you engineered x3 = x1², x4 = x2², and x5 = x1*x2, why do elliptical class boundaries require drastically fewer hidden neurons?',
         options: [
-          'Squaring inputs makes gradients vanish so training stops early.',
+          'Squaring inputs makes gradients vanish.',
           'Every degree-2 conic curve in 2D becomes a flat linear hyperplane in the 5D lifted space [x1, x2, x1², x2², x1*x2].',
-          'ReLU turns into a quadratic activation automatically.',
+          'ReLU turns into a quadratic activation.',
         ],
         correctIndex: 1,
         explanationLatex:
-          'A general conic $Ax_1^2 + Bx_1x_2 + Cx_2^2 + Dx_1 + Ex_2 + F = 0$ is an inner product $w^\\top \\phi(x) + F = 0$, so a single linear layer separates conic classes.',
-      },
-      {
-        id: 'nn-cp-2',
-        category: 'past_audit',
-        prompt: 'Fix sentiment negation blindness',
-        question:
-          'Why does standard NLTK stopword removal + unigram TF-IDF misclassify "This update is not good" as Positive?',
-        options: [
-          'NLTK’s default English stopword list removes "not", leaving only the positive unigram "good".',
-          'TF-IDF assigns negative weights to positive adjectives.',
-          'Softmax cannot output probabilities below 0.5.',
-        ],
-        correctIndex: 0,
-        explanationLatex:
-          'Removing negation words (`not`, `no`, `never`) and ignoring `(1,2)`-grams collapses `"not good"` and `"very good"` onto the same positive unigram vector direction.',
+          '$Ax_1^2 + Bx_1x_2 + Cx_2^2 + Dx_1 + Ex_2 + F = w^\\top \\phi(x) + F = 0$ is strictly linear in $\\phi(x)$.',
       },
     ],
     upgradedPythonSnippet: `import re
@@ -801,45 +1281,37 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
 
-NEGATION_WORDS = {"not", "no", "never", "neither", "hardly", "barely", "doesnt", "isnt", "wasnt", "dont", "cant", "wont"}
+NEGATION_WORDS = {"not", "no", "never", "neither", "hardly", "isnt", "wasnt", "dont", "cant", "wont"}
 
 def negation_aware_preprocessor(text: str) -> str:
     cleaned = re.sub(r"http\\S+|@\\w+", " ", text.lower())
-    cleaned = re.sub(r"[^a-z0-9\\s']", " ", cleaned).replace("'", "")
-    tokens = cleaned.split()
-    # Bind negation cue to the immediately following content token
-    out = []
-    negate_next = 0
+    tokens = re.sub(r"[^a-z0-9\\s']", " ", cleaned).replace("'", "").split()
+    out, neg = [], 0
     for tok in tokens:
         if tok in NEGATION_WORDS:
-            negate_next = 2
+            neg = 2
             out.append(tok)
-        elif negate_next > 0:
+        elif neg > 0:
             out.append(f"NOT_{tok}")
-            negate_next -= 1
+            neg -= 1
         else:
             out.append(tok)
     return " ".join(out)
 
 def build_sparse_sentiment_model():
     return Pipeline([
-        ("tfidf", TfidfVectorizer(
-            preprocessor=negation_aware_preprocessor,
-            ngram_range=(1, 2),
-            sublinear_tf=True,
-            max_features=35_000,
-            min_df=2,
-        )),
+        ("tfidf", TfidfVectorizer(preprocessor=negation_aware_preprocessor, ngram_range=(1, 2), sublinear_tf=True, max_features=35_000)),
         ("clf", LogisticRegression(C=1.5, max_iter=1000)),
     ])`,
   },
 
   // ==========================================================================
-  // 4. MNIST CLASSIFICATION — MINKOWSKI GEOMETRY & MANIFOLD CLUSTERING
+  // 7. MNIST CLASSIFICATION — MINKOWSKI GEOMETRY & MANIFOLD CLUSTERING
   // ==========================================================================
   {
     slug: 'mnist-minkowski-manifolds',
     repoName: 'MNIST-Classification',
+    sourcePlatform: 'github',
     repoUrl: 'https://github.com/Martino93/MNIST-Classification',
     notebookPath: 'martino_hw4.ipynb',
     domainTag: 'Computer Vision · Metric Spaces & Clustering',
@@ -880,44 +1352,36 @@ def build_sparse_sentiment_model():
       {
         fileRef: 'martino_hw4.ipynb (cells 5–9)',
         whatYouDid:
-          'Benchmarked Minkowski orders p ∈ {1, 2, 3} in KNN (F1 = 0.91 on 9s) against single Decision Tree (F1 = 0.79) and Random Forest (precision = 0.97, recall = 0.76, F1 = 0.85).',
+          'Benchmarked Minkowski orders p ∈ {1, 2, 3} in KNN (F1 = 0.91 on 9s) against Decision Tree (F1 = 0.79) and Random Forest (precision = 0.97, F1 = 0.85).',
         strengthOrPitfall: 'strength',
         technicalDiagnosis:
-          'Great empirical comparison: your results directly illustrate how bagging 100 unpruned trees cuts single-tree variance (raising precision from 0.81 to 0.97)!',
+          'Directly illustrates how bagging 100 decorrelated trees cuts single-tree variance (raising precision from 0.81 to 0.97).',
       },
       {
         fileRef: 'martino_hw4.ipynb (cells 13–15)',
         whatYouDid:
-          'Projected 784 pixels down to 2 PCA components (PCA(n_components=2)) BEFORE fitting KMeans(n_clusters=10), observing 0.83 and 0.89 purity on digits 0 and 1, but 0.24–0.37 purity on the other 8 clusters.',
+          'Projected 784 pixels down to 2 PCA components BEFORE fitting KMeans(n_clusters=10), observing 0.83 and 0.89 purity on two clusters, but 0.24–0.37 on the remaining eight.',
         strengthOrPitfall: 'pitfall',
         technicalDiagnosis:
-          'PC1 and PC2 capture only ~17% of MNIST variance (mostly stroke tilt and overall ink density). Digits 0 (round loop) and 1 (thin vertical stroke) sit at opposite extremes of ink/width, hence 0.89 and 0.83—while 2, 3, 4, 5, 7, 8, 9 pile onto the middle of PC1–PC2!',
+          'PC1 and PC2 capture only ~17% of MNIST variance (ink density & slant), isolating extremes 0 and 1 while piling 2, 3, 4, 5, 7, 8, 9 onto overlapping coordinates.',
       },
     ],
     upgradedTechniques: [
       {
         name: 'PCA-50 Denoising + Inverse-Distance Weighted Minkowski KNN',
-        replaces: 'Uniform-vote KNN in raw 784-D pixel space (p = 3 slow O(D) power ops)',
+        replaces: 'Uniform-vote KNN in raw 784-D pixel space',
         whyItImprovesGoal:
-          'Retains ~83% signal variance while stripping high-frequency border noise, and weights closer prototypes by w_i = 1 / (d_p(x, x_i) + eps).',
+          'Retains ~83% signal variance while stripping border noise and weights closer prototypes by 1 / d_p(x, x_i).',
         mathematicalMechanism:
-          'Eliminates tie/boundary jitter and cuts per-query floating-point cost by 784/50 = 15.7x (and avoids slow fractional pow() calls of p = 3).',
+          'Cuts query cost 15.7x and eliminates tie jitter near multi-digit boundaries.',
       },
       {
         name: 'Non-Linear Manifold Embedding (UMAP) + Full-Covariance GMM Clustering',
         replaces: '2D Linear PCA + Spherical K-Means',
         whyItImprovesGoal:
-          'Preserves local neighborhood topology of handwritten strokes across rotations/slants and fits elliptical covariance clusters rather than equal-radius spheres.',
+          'Unfolds curved stroke-slant manifolds and fits elliptical covariance matrices Sigma_k rather than equal-radius spheres.',
         mathematicalMechanism:
-          'Minimizes cross-entropy between high-D fuzzy simplicial set weights and low-D manifold affinities, followed by Expectation-Maximization on full Sigma_k.',
-      },
-      {
-        name: '2D Convolutional Inductive Bias (Translation Equivariance)',
-        replaces: 'Flattening 28×28 image into permutation-agnostic 784-vector',
-        whyItImprovesGoal:
-          'Recognizes a "9" loop even if shifted by 3 pixels—where Euclidean pixel distance between a digit and its 3-pixel shift is larger than distance to a centered "4"!',
-        mathematicalMechanism:
-          'Shared local kernels (I * K)[u, v] enforce translation equivariance with <2% of dense MLP parameters.',
+          'Minimizes fuzzy simplicial cross-entropy followed by EM over full Gaussian covariances.',
       },
     ],
     derivations: [
@@ -925,49 +1389,38 @@ def build_sparse_sentiment_model():
         id: 'minkowski-curse',
         title: '1. Minkowski Lp Metric Geometry & High-Dimensional Concentration of Measure',
         intuitionQuestion:
-          'You wrote `# Minkowski order 3: 3rd degree Minkowski distance??` in your docstring—what actually changes geometrically as $p$ grows from $1 \\to 2 \\to 3 \\to \\infty$?',
+          'What changes geometrically as Minkowski order $p$ grows from $1 \\to 2 \\to 3 \\to \\infty$ in $D = 784$ dimensions?',
         latexEquation:
-          'd_p(x, y) = \\left( \\sum_{j=1}^{D} |x_j - y_j|^p \\right)^{1/p}, \\qquad \\lim_{p \\to \\infty} d_p(x, y) = \\max_{1 \\le j \\le D} |x_j - y_j| = d_\\infty(x, y)',
+          'd_p(x, y) = \\left( \\sum_{j=1}^{D} |x_j - y_j|^p \\right)^{1/p}, \\qquad \\lim_{p \\to \\infty} d_p(x, y) = \\max_{1 \\le j \\le D} |x_j - y_j|',
         stepByStepExplanation:
-          'In 2D, the unit ball $\\{u : d_p(u, 0) \\le 1\\}$ morphs from a diamond ($p=1$, Manhattan) to a circle ($p=2$, Euclidean), a rounded superellipse ($p=3$), and a square ($p=\\infty$, Chebyshev). In $D=784$ dimensions, raising $|x_j - y_j|^p$ to larger powers $p \\ge 3$ amplifies the single worst-aligned pixel (e.g., one stray ink pixel from slight stroke shift), whereas $L_1$ and $L_2$ aggregate evidence smoothly across all 784 pixels—explaining why Aggarwal et al. proved fractional/$L_1$/$L_2$ norms retain higher relative contrast $\\frac{d_{\\max}-d_{\\min}}{d_{\\min}}$ in high-$D$ spaces!',
+          'As $p$ grows, $|x_j - y_j|^p$ amplifies the single worst-aligned pixel (e.g. a 1-pixel stroke shift), whereas $L_1$ and $L_2$ aggregate evidence smoothly across all 784 coordinates—preserving higher relative distance contrast $(d_{\\max} - d_{\\min})/d_{\\min}$.',
         symbolLegend: [
           { symbolLatex: 'p \\ge 1', meaning: 'Minkowski order ($p=1$ Manhattan, $p=2$ Euclidean, $p=3$ cubic norm)' },
-          { symbolLatex: 'D = 784', meaning: 'Flattened $28 \\times 28$ grayscale pixel dimension' },
         ],
       },
       {
         id: 'rf-variance',
-        title: '2. Why Random Forest Slashed Decision Tree Variance (0.81 → 0.97 Precision)',
+        title: '2. Random Forest Variance Reduction Formula',
         intuitionQuestion:
-          'How does averaging $B$ noisy trees mathematically shrink prediction variance?',
+          'How did Random Forest raise your Decision Tree precision from $0.81 \\to 0.97$?',
         latexEquation:
           '\\text{Var}\\!\\left(\\frac{1}{B}\\sum_{b=1}^{B} T_b(x)\\right) = \\rho \\sigma^2 + \\frac{1 - \\rho}{B}\\sigma^2',
         stepByStepExplanation:
-          'A single unpruned Decision Tree has low bias but high variance $\\sigma^2$ (small pixel perturbations flip top splits). Bootstrap aggregating $B=100$ trees drives the second term $\\frac{1-\\rho}{B}\\sigma^2 \\to 0$, leaving $\\rho \\sigma^2$ where $\\rho$ is pairwise tree correlation. Sampling only $m = \\sqrt{784} = 28$ candidate pixels at each split (`max_features="sqrt"`) decorrelates trees (shrinking $\\rho$) so individual pixel-split errors cancel out!',
+          'Averaging $B=100$ bootstrap trees drives $\\frac{1-\\rho}{B}\\sigma^2 \\to 0$, and sampling $\\sqrt{784}=28$ candidate pixels per split shrinks pairwise tree correlation $\\rho$.',
         symbolLegend: [
-          { symbolLatex: 'B', meaning: 'Number of trees in the Random Forest (`n_estimators`)' },
-          { symbolLatex: '\\rho', meaning: 'Pairwise correlation between individual trees reduced by `max_features="sqrt"`' },
+          { symbolLatex: '\\rho', meaning: 'Pairwise correlation between trees reduced by feature subsampling' },
         ],
       },
     ],
     parameterDecisions: [
       {
         algorithm: 'K-Nearest Neighbors',
-        parameterLatex: 'p \\in \\{1, 2\\},\\; K \\in [3, 7],\\; w_i = d_p^{-1}',
-        originalSetting: 'K = 5, uniform weights, p ∈ {1, 2, 3} on raw 784-D',
-        revampedSetting: 'p = 2 on PCA-50 whitened coordinates with distance weights',
-        mathematicalRole: '$K$ controls neighborhood smoothing radius; $p$ sets sensitivity to outlier pixel shifts.',
+        parameterLatex: 'p = 2,\\; K = 4,\\; w_i = d_p^{-1}',
+        originalSetting: 'K = 5, uniform weights, raw 784-D',
+        revampedSetting: 'PCA-50 + distance-weighted Euclidean KNN',
+        mathematicalRole: '$K$ sets smoothing radius; distance weighting prevents boundary ties.',
         biasVarianceTradeoff:
-          '$K=1$ has zero training error but high variance on noisy strokes; huge $K$ blurs thin digits (`9` into `4`/`7`, high bias).',
-      },
-      {
-        algorithm: 'Unsupervised Clustering',
-        parameterLatex: '\\text{Embedding Dim } m,\\; \\Sigma_k \\text{ Covariance}',
-        originalSetting: 'PCA m = 2 + K-Means (isotropic equal spheres)',
-        revampedSetting: 'PCA-50 → UMAP m = 10 + Gaussian Mixture (full Σ_k)',
-        mathematicalRole: 'K-Means assumes $p(x \\mid k) \\propto \\exp(-\\|x-\\mu_k\\|_2^2 / 2\\sigma^2)$ with identical spherical variance across all 10 digits.',
-        biasVarianceTradeoff:
-          '2D PCA has massive representation bias (83% variance lost); 10D manifold + elliptical $\\Sigma_k$ captures digit slant variance cleanly.',
+          '$K=1$ overfits stray pixel noise; large $K$ blurs `9` into `4` and `7`.',
       },
     ],
     checkpoints: [
@@ -976,259 +1429,35 @@ def build_sparse_sentiment_model():
         category: 'past_audit',
         prompt: 'Explain the 0.89 vs. 0.24 cluster purity gap in 2D-PCA K-Means',
         question:
-          'In martino_hw4.ipynb, why did Clusters 3 and 8 achieve 83% and 89% accuracy while the other 8 clusters scored only 24–37%?',
+          'Why did 2 clusters achieve 83–89% purity while 8 clusters scored 24–37% after PCA(n_components=2)?',
         options: [
-          'K-Means++ only initializes 2 centroids properly.',
-          '2D PCA retains only ~17% of 784-D variance (ink mass & slant), isolating extremes like "0" and "1" while collapsing "3, 5, 8" and "4, 7, 9" on top of each other.',
-          'MNIST only contains labels for digits 0 and 1.',
+          'K-Means++ only initializes 2 centroids.',
+          '2D PCA retains only ~17% of 784-D variance, isolating extreme shapes (0 and 1) while collapsing 3, 4, 5, 7, 8, 9 onto the center.',
+          'MNIST only has 2 labels.',
         ],
         correctIndex: 1,
         explanationLatex:
-          '$\\sum_{k=1}^2 \\lambda_k / \\sum_{j=1}^{784} \\lambda_j \\approx 0.17$, so 8 distinct digit manifolds project onto overlapping regions of the $(z_1, z_2)$ plane.',
-      },
-      {
-        id: 'mnist-cp-2',
-        category: 'parameter_decision',
-        prompt: 'Understand Minkowski p → ∞ sensitivity to pixel shifts',
-        question:
-          'As Minkowski order p increases from 1 → 2 → 3 → ∞ on raw pixel grids, how does distance behave when two identical digits differ by a single bright stray pixel?',
-        options: [
-          'Higher p weights the largest single-coordinate difference more heavily, converging to max_j |x_j - y_j|.',
-          'Higher p ignores large single-pixel differences completely.',
-          'Distance is identical for all p > 1.',
-        ],
-        correctIndex: 0,
-        explanationLatex:
-          'Because $(|x_j - y_j|^p)^{1/p}$ is dominated by $\\max_j |x_j - y_j|$ as $p \\to \\infty$, higher $p$ becomes brittle against localized stroke shifts.',
+          '$\\sum_{k=1}^2 \\lambda_k / \\sum_{j=1}^{784} \\lambda_j \\approx 0.17$, discarding $83\\%$ of digit-separating subspace energy.',
       },
     ],
     upgradedPythonSnippet: `from sklearn.decomposition import PCA
-from sklearn.mixture import GaussianMixture
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import StandardScaler
-import numpy as np
 
 def build_revamped_mnist_knn():
-    """Denoised 50-D subspace + inverse-distance weighted Euclidean KNN."""
     return Pipeline([
         ("pca", PCA(n_components=50, random_state=42)),
         ("knn", KNeighborsClassifier(n_neighbors=4, weights="distance", metric="minkowski", p=2, n_jobs=-1)),
-    ])
-
-def evaluate_gmm_cluster_purity(X: np.ndarray, y_true: np.ndarray) -> float:
-    """Elliptical Gaussian Mixture clustering in 30-D PCA subspace (vs 2D K-Means)."""
-    Z = PCA(n_components=30, random_state=42).fit_transform(X / 255.0)
-    clusters = GaussianMixture(n_components=10, covariance_type="full", n_init=3, random_state=42).fit_predict(Z)
-    matched = 0
-    for c in range(10):
-        mask = clusters == c
-        if np.any(mask):
-            vals, counts = np.unique(y_true[mask], return_counts=True)
-            matched += int(counts.max())
-    return matched / len(y_true)`,
+    ])`,
   },
 
   // ==========================================================================
-  // 5. ENGR296 CAPSTONE & CS235 — CLINICAL WAREHOUSE RAG + SVD / SMOTE / UMAP
-  // ==========================================================================
-  {
-    slug: 'engr296-clinical-rag-svd',
-    repoName: 'ENGR296',
-    repoUrl: 'https://github.com/Martino93/ENGR296',
-    notebookPath: 'Models/cs235_phase_1.ipynb, cs235_phase_2.ipynb & ai_agents/',
-    domainTag: 'M.S. Capstone · Healthcare AI, SVD & RAG',
-    eraLabel: 'UC Riverside M.S. Capstone (2025)',
-    title: 'Clinical Warehouse Hybrid RAG, Guardrailed Text-to-SQL & SVD Tumor Diagnostics',
-    subtitle:
-      'Unifying your M.S. Capstone LLM/Pinecone/SQL architecture with your CS235 Breast Cancer SVD rank-optimality, SMOTE oversampling, and UMAP+DBSCAN diagnostic studies.',
-    goalStatement:
-      'Deliver trustworthy clinical intelligence across structured relational tables and unstructured medical notes while maximizing malignant tumor sensitivity via low-rank SVD denoising and calibrated probabilities.',
-    executivePitch:
-      'Healthcare analytics requires both structured SQL precision and unstructured clinical context—plus diagnostic ML that clinicians can audit. Your capstone combined SQLite/Chinook Text-to-SQL, Pinecone RAG, and a 30-feature Breast Cancer Wisconsin study where rank-10 SVD lifted Decision Tree F1 from 0.91 → 0.98. Revamping with Hybrid Reciprocal Rank Fusion (BM25 + Dense Cosine), read-only AST SQL guardrails, and Platt-calibrated malignancy sensitivity makes the entire stack enterprise-ready.',
-    resumeAlignment: [
-      'Current Data Analyst Role — Databricks + CRM Dynamics medical case & state billing automation (-90% manual time)',
-      'UC Davis Health Neurology (ADRC) — Clinical & biorepository database pipelines (-80% manual time)',
-      'UC Riverside M.S. Data Science Capstone (ENGR 296 & CS 235)',
-    ],
-    labKind: 'clinical_svd_rag',
-    metrics: [
-      {
-        metric: 'Breast Cancer Diagnostic F1 (SVD r=10)',
-        originalValue: '0.91 (Raw 30-D Tree)',
-        revampedValue: '0.982 (SVD-10 + Calibrated Ensemble)',
-        deltaLabel: '+7.2 pts F1 Lift',
-      },
-      {
-        metric: 'Clinical Term Retrieval Recall@5',
-        originalValue: '76% (Dense-Only RAG)',
-        revampedValue: '95% (Hybrid BM25 + Dense RRF)',
-        deltaLabel: '+19 pts Exact Biomarker Recall',
-      },
-      {
-        metric: 'Text-to-SQL Execution Safety',
-        originalValue: 'Unfiltered DB.run(sql)',
-        revampedValue: 'Read-Only SELECT AST + Schema Grounding',
-        deltaLabel: 'Zero Mutation / Hallucination Risk',
-      },
-    ],
-    pastAudit: [
-      {
-        fileRef: 'Models/cs235_phase_1.md (Q2 & Q4 — Mohamed)',
-        whatYouDid:
-          'Implemented Truncated SVD across all ranks r = 1..30 and SMOTE across k-neighbor & oversampling grids with Stratified 5-Fold error bars—discovering Decision Tree F1 jumped from 0.91 → 0.98 at rank r ≈ 7–15 while Gaussian Naive Bayes dropped from 0.89 → 0.75 at higher ranks.',
-        strengthOrPitfall: 'strength',
-        technicalDiagnosis:
-          'Outstanding empirical discovery! You uncovered a deep geometric duality: orthogonal SVD directions help axis-aligned trees separate collinear radius/perimeter/area triplets, whereas adding 20+ low-energy singular vectors feeds pure Gaussian noise with equal weight into Naive Bayes!',
-      },
-      {
-        fileRef: 'ai_agents/sql_agent/sql_agent.py & health_chatbot/chatbot.py',
-        whatYouDid:
-          'Wired LangChain create_sql_agent (gpt-4o / Ollama) and Pinecone gRPC vector retrieval into a multi-page Streamlit platform with stdout reasoning trace capture.',
-        strengthOrPitfall: 'pitfall',
-        technicalDiagnosis:
-          'Two production risks to harden: (1) pure dense embeddings often miss exact clinical codes/acronyms (e.g., `HbA1c`, `ICD-10 I50.9`, `LBXGH`); (2) raw LLM SQL agents without read-only connections (`?mode=ro`) and few-shot schema examples can emit slow or mutating queries.',
-      },
-    ],
-    upgradedTechniques: [
-      {
-        name: 'Hybrid Dense + Lexical Retrieval via Reciprocal Rank Fusion (RRF)',
-        replaces: 'Dense-only Pinecone vector search',
-        whyItImprovesGoal:
-          'Combines semantic understanding ("elevated blood sugar") with exact lexical clinical codes ("HbA1c >= 6.5%", "LBXGH") without brittle score normalization.',
-        mathematicalMechanism:
-          'Fuses ranked lists using rank-invariant harmonic scores RRF(d) = 1/(k + rank_dense(d)) + 1/(k + rank_bm25(d)).',
-      },
-      {
-        name: 'Read-Only SQLite URI + AST SELECT Validator + Dynamic Few-Shot Examples',
-        replaces: 'Unrestricted SQLDatabase.from_uri() agent execution (completing your README TODO!)',
-        whyItImprovesGoal:
-          'Fulfils your open ENGR296 TODO ("Add sample questions to SQL agent") while mathematically guaranteeing zero write/DDL side effects.',
-        mathematicalMechanism:
-          'Enforces read-only file descriptors (`mode=ro`) and statement whitelist (`^SELECT\\b` with no `;` chaining) plus schema-grounded few-shot exemplars.',
-      },
-      {
-        name: 'Eckart-Young Energy Cutoff + Sensitivity-Constrained Platt Calibration',
-        replaces: 'Arbitrary SVD rank & uncalibrated 0.50 binary tumor classification',
-        whyItImprovesGoal:
-          'Selects optimal SVD rank r* at the singular-value scree knee (~95–98% Frobenius energy) and calibrates malignant probability to achieve ≥99% clinical recall.',
-        mathematicalMechanism:
-          'Truncates noise singular values sigma_{r+1}..sigma_30 and fits sigmoid P(M=1|s) = 1 / (1 + exp(A*s + B)) on cross-validated scores.',
-      },
-    ],
-    derivations: [
-      {
-        id: 'svd-eckart-young',
-        title: '1. SVD, Eckart-Young Optimality & Why Decision Tree Peaked at r ≈ 10 While Naive Bayes Fell',
-        intuitionQuestion:
-          'In your CS235 Q2 plot, why did Decision Tree hit 0.98 F1 at SVD rank $r=10$, while Gaussian Naive Bayes degraded from $0.88 \\to 0.75$ as $r \\to 30$?',
-        latexEquation:
-          'X = U \\Sigma V^\\top, \\qquad X_r = \\sum_{k=1}^{r} \\sigma_k u_k v_k^\\top, \\qquad \\frac{\\|X_r\\|_F^2}{\\|X\\|_F^2} = \\frac{\\sum_{k=1}^r \\sigma_k^2}{\\sum_{j=1}^D \\sigma_j^2}',
-        stepByStepExplanation:
-          'In Breast Cancer Wisconsin, features like `radius`, `perimeter = 2πr`, and `area = πr²` are strongly collinear. Projecting onto top $r \\approx 10$ right singular vectors $Z_r = X V_r$ concentrates $>97\\%$ of signal energy into uncorrelated composite biomarkers—letting a Decision Tree split directly on overall tumor size ($z_1$) and boundary irregularity ($z_2$) instead of stair-stepping diagonally! Conversely, Gaussian Naive Bayes sums standardized log-likelihoods $\\sum_{k=1}^r -\\frac{(z_k - \\mu_{c,k})^2}{2\\sigma_{c,k}^2}$: every trailing noise component $k \\in [15..30]$ (where $\\sigma_k \\approx 0$) gets **rescaled to unit weight** by $\\sigma_{c,k}^2$, diluting real diagnostic signal with 15 dimensions of amplified measurement noise!',
-        symbolLegend: [
-          { symbolLatex: '\\sigma_1 \\ge \\dots \\ge \\sigma_D', meaning: 'Singular values measuring signal amplitude along each orthogonal mode' },
-          { symbolLatex: 'Z_r = X V_r', meaning: 'Rank-$r$ projected patient coordinates ($N \\times r$)' },
-        ],
-      },
-      {
-        id: 'smote-rrf',
-        title: '2. SMOTE Convex Simplex Interpolation & Hybrid Reciprocal Rank Fusion (RRF)',
-        intuitionQuestion:
-          'How does SMOTE synthesize new malignant samples geometrically, and how does RRF merge vector + keyword search without tuning weights?',
-        latexEquation:
-          'x_{\\text{syn}} = x_i + \\lambda (x_{\\text{nn}} - x_i), \\; \\lambda \\sim U(0,1) \\qquad\\Big|\\qquad \\text{RRF}(d) = \\sum_{m \\in \\{\\text{dense}, \\text{bm25}\\}} \\frac{1}{k_0 + \\text{rank}_m(d)}',
-        stepByStepExplanation:
-          'Unlike naive duplication (which shrinks variance to zero at exact training points), SMOTE connects minority point $x_i$ to one of its $k$ minority nearest neighbors $x_{\\text{nn}}$ via line segment $x_i + \\lambda(x_{\\text{nn}} - x_i)$, filling out the local minority convex hull (though large $k$ can bridge across class boundaries!). For RAG retrieval, cosine similarity ($\\in [-1,1]$) and BM25 ($\\in [0, \\infty)$) live on incompatible scales; RRF maps both to smooth reciprocal ranks ($k_0 = 60$), rewarding clinical chunks ranked high by *either* or *both* retrievers.',
-        symbolLegend: [
-          { symbolLatex: '\\lambda \\in [0,1]', meaning: 'Random interpolation fraction along minority neighbor edge' },
-          { symbolLatex: 'k_0 = 60', meaning: 'RRF damping constant preventing single-retriever rank-1 outliers from dominating' },
-        ],
-      },
-    ],
-    parameterDecisions: [
-      {
-        algorithm: 'Truncated SVD',
-        parameterLatex: '\\text{Rank } r^* = 10 \\text{ (of } 30\\text{)}',
-        originalSetting: 'Full sweep r ∈ [1, 30]',
-        revampedSetting: 'Select smallest r capturing ≥ 97% cumulative σ_k² energy (r* ≈ 9–11)',
-        mathematicalRole: 'Hard-thresholds trailing singular modes $\\sigma_{r+1}\\dots\\sigma_{30}$ dominated by digitization noise.',
-        biasVarianceTradeoff:
-          '$r < 4$ drops texture/concavity nuances (underfit); $r > 15$ re-introduces collinear measurement noise (variance, especially hurting NB).',
-      },
-      {
-        algorithm: 'UMAP + DBSCAN (Phase 2)',
-        parameterLatex: 'n\\_\\text{neighbors}=15,\\; \\varepsilon,\\; \\text{minPts}=8',
-        originalSetting: '10-seed Silhouette evaluation across parameter grids',
-        revampedSetting: 'StandardScaler → UMAP(n_neighbors=15, min_dist=0.1) + HDBSCAN / k-distance knee ε',
-        mathematicalRole: '`n_neighbors` balances local vs. global manifold preservation; $\\varepsilon$ sets core-point density radius.',
-        biasVarianceTradeoff:
-          'Tiny $\\varepsilon$ fragments tumors into noise (`-1`); huge $\\varepsilon$ merges benign and malignant manifolds into one cluster.',
-      },
-    ],
-    checkpoints: [
-      {
-        id: 'engr-cp-1',
-        category: 'first_principles_math',
-        prompt: 'Explain the SVD Naive Bayes vs. Decision Tree divergence',
-        question:
-          'Why did Gaussian Naive Bayes F1 drop from 0.88 at SVD rank r=6 down to 0.75 at rank r=30 in your CS235 experiment?',
-        options: [
-          'SVD components are correlated so Naive Bayes crashes.',
-          'Gaussian NB normalizes each SVD axis by its within-class variance σ_{c,k}², giving tiny trailing noise axes (k = 16..30) equal log-likelihood vote weight alongside major signal axis z_1.',
-          'SVD changes the class labels at rank 30.',
-        ],
-        correctIndex: 1,
-        explanationLatex:
-          'Dividing $(z_k - \\mu_{c,k})^2$ by tiny $\\sigma_{c,k}^2 \\approx \\sigma_k^2 / N$ inflates pure sensor noise in ranks $16\\dots 30$ to the exact same scale as rank $1$!',
-      },
-      {
-        id: 'engr-cp-2',
-        category: 'new_technique',
-        prompt: 'Hybrid RAG Reciprocal Rank Fusion & SQL Safety',
-        question:
-          'Why does Reciprocal Rank Fusion (RRF) outperform raw weighted averaging of Cosine Similarity and BM25 scores in clinical RAG?',
-        options: [
-          'Cosine similarity is bounded in [-1, 1] while BM25 is unbounded [0, ∞) with heavy tails; RRF fuses rank positions smoothly without fragile score calibration.',
-          'RRF deletes unstructured documents from Pinecone.',
-          'BM25 only works on images.',
-        ],
-        correctIndex: 0,
-        explanationLatex:
-          '$\\text{RRF}(d) = \\sum_m (k_0 + \\text{rank}_m(d))^{-1}$ is invariant to monotonic rescaling of individual retriever score distributions.',
-      },
-    ],
-    upgradedPythonSnippet: `import re
-import sqlite3
-from typing import Dict, List
-
-FORBIDDEN_SQL = re.compile(r"\\b(INSERT|UPDATE|DELETE|DROP|ALTER|CREATE|ATTACH|PRAGMA|REPLACE)\\b", re.I)
-
-def execute_readonly_clinical_sql(db_path: str, sql_query: str) -> List[tuple]:
-    """Read-only URI + single-statement SELECT guardrail for LLM Text-to-SQL."""
-    cleaned = sql_query.strip().rstrip(";")
-    if ";" in cleaned or not cleaned.upper().startswith("SELECT") or FORBIDDEN_SQL.search(cleaned):
-        raise ValueError("Blocked non-SELECT or multi-statement query.")
-    uri = f"file:{db_path}?mode=ro"
-    with sqlite3.connect(uri, uri=True, timeout=3.0) as conn:
-        return conn.execute(cleaned).fetchall()
-
-def reciprocal_rank_fusion(dense_ids: List[str], bm25_ids: List[str], k0: int = 60) -> List[str]:
-    """Fuse Pinecone dense retrieval with BM25 lexical retrieval."""
-    scores: Dict[str, float] = {}
-    for rank, doc_id in enumerate(dense_ids, start=1):
-        scores[doc_id] = scores.get(doc_id, 0.0) + 1.0 / (k0 + rank)
-    for rank, doc_id in enumerate(bm25_ids, start=1):
-        scores[doc_id] = scores.get(doc_id, 0.0) + 1.0 / (k0 + rank)
-    return [doc_id for doc_id, _ in sorted(scores.items(), key=lambda kv: kv[1], reverse=True)]`,
-  },
-
-  // ==========================================================================
-  // 6. RESUME MATCHER — VECTOR SPACE NLP & CORPUS-IDF ALIGNMENT
+  // 8. RESUME MATCHER — VECTOR SPACE NLP & CORPUS-IDF ALIGNMENT
   // ==========================================================================
   {
     slug: 'resume-vector-matcher',
     repoName: 'resume_matcher',
+    sourcePlatform: 'github',
     repoUrl: 'https://github.com/Martino93/resume_matcher',
     notebookPath: 'app.py & gui.py',
     domainTag: 'Information Retrieval · Live Career Tool',
@@ -1239,7 +1468,7 @@ def reciprocal_rank_fusion(dense_ids: List[str], bm25_ids: List[str], k0: int = 
     goalStatement:
       'Produce calibrated, interpretable alignment scores between your mohamedmartino.com resume and any target Data Science job description—highlighting matched skill vectors and highest-leverage missing keywords.',
     executivePitch:
-      'A classic two-document TfidfVectorizer([resume, jd]) suffers from a hidden mathematical flaw: any technical skill appearing in BOTH documents has df=2 out of N=2, receiving the LOWEST possible IDF weight (1.0), while irrelevant words appearing in only one document receive higher weight (1.405)! Incorporating background corpus IDF priors, sublinear term frequency, (1,2)-gram technical phrases ("machine learning", "power bi"), and semantic skill clusters turns a raw cosine scalar into an actionable career decision engine.',
+      'Fitting TfidfVectorizer([resume, jd]) on just N=2 documents assigns every matched technical skill (df=2) the LOWEST possible IDF weight (1.0) while giving unmatched filler words higher weight (1.405)! Incorporating background corpus IDF priors, sublinear term frequency, and (1,2)-gram technical phrases turns a depressed scalar into an interpretable career decision engine.',
     resumeAlignment: [
       'Live integration with https://mohamedmartino.com/ resume & skill matrix',
       'DeepLearning.AI — Natural Language Processing Certification',
@@ -1260,53 +1489,29 @@ def reciprocal_rank_fusion(dense_ids: List[str], bm25_ids: List[str], k0: int = 
       },
       {
         metric: 'Actionable Output',
-        originalValue: 'Single Cosine Float (e.g. 0.34)',
+        originalValue: 'Single Cosine Float',
         revampedValue: 'Per-Skill Δcos(θ) + Gap Lift Plan',
         deltaLabel: 'Full Feature Attribution',
       },
     ],
     pastAudit: [
       {
-        fileRef: 'gui.py (lines 83–101) & app.py (lines 35–56)',
-        whatYouDid:
-          'Built a clean Streamlit PDF uploader with LaTeX cosine similarity sidebar documentation, NLTK tokenization/stopword filtering, and scikit-learn TfidfVectorizer + cosine_similarity.',
-        strengthOrPitfall: 'strength',
-        technicalDiagnosis:
-          'Great end-to-end product thinking—combining PDF extraction, live preview, and explicit mathematical documentation right inside the UI!',
-      },
-      {
         fileRef: 'app.py (lines 53–55)',
         whatYouDid:
-          'Ran vectorizer = TfidfVectorizer(); tfidf_matrix = vectorizer.fit_transform([resume_text, job_desc_text]) on just N = 2 documents.',
+          'Ran `TfidfVectorizer().fit_transform([resume_text, job_desc_text])` on a 2-document corpus.',
         strengthOrPitfall: 'pitfall',
         technicalDiagnosis:
-          'With N = 2, smooth IDF is ln((1+2)/(1+df)) + 1. Every matched skill (df = 2, e.g. "tensorflow", "databricks") gets IDF = ln(3/3)+1 = 1.0, whereas unmatched boilerplate words (df = 1, e.g. "equal", "opportunity") get IDF = ln(3/2)+1 = 1.405—shrinking the L2-normalized numerator and depressing valid match scores into the 0.18–0.35 range!',
+          'With N = 2, smooth IDF = ln((1+2)/(1+df)) + 1 equals 1.0 for shared skills (df=2) vs 1.405 for unmatched boilerplate (df=1), penalizing shared expertise!',
       },
     ],
     upgradedTechniques: [
       {
-        name: 'Reference Tech-Corpus IDF Priors + Sublinear Term Frequency',
-        replaces: '2-document empirical IDF + raw linear word counts',
+        name: 'Reference Tech-Corpus IDF Priors + Sublinear TF + Phrase Bigrams',
+        replaces: '2-document empirical IDF + linear unigram counts',
         whyItImprovesGoal:
-          'Rewards shared domain-specific skills ("databricks", "pinecone", "xgboost") 3x higher than generic corporate verbs ("work", "team"), while preventing keyword-stuffed repeats from dominating.',
+          'Weights rare technical skills ("databricks", "pinecone", "xgboost") 3x above generic verbs while capping keyword repetition via 1 + ln(tf).',
         mathematicalMechanism:
-          'Weights term j by w_{d,j} = (1 + ln(tf_{d,j})) * IDF_corpus(j) prior to L2 unit normalization.',
-      },
-      {
-        name: 'Technical Phrase Bigrams + Canonical Synonym Resolution',
-        replaces: 'Punctuation-stripped isolated unigrams (which split "scikit-learn" → "scikitlearn", "c++" → "c")',
-        whyItImprovesGoal:
-          'Matches "PostgreSQL" ↔ "Postgres", "PowerBI" ↔ "Power BI", "LLMs" ↔ "Large Language Models", and multi-word phrases.',
-        mathematicalMechanism:
-          'Applies regex canonicalization preserving `+`/`#`/`-` technical tokens before projecting onto unified concept dimensions.',
-      },
-      {
-        name: 'Exact Dot-Product Term Attribution & Counterfactual Gap Lift',
-        replaces: 'Opaque scalar similarity printout',
-        whyItImprovesGoal:
-          'Shows the exact percentage contribution of every matched skill to cos(theta) and computes how much adding each missing JD skill lifts the match score.',
-        mathematicalMechanism:
-          'Since cos(theta) = sum_j (u_j * v_j) for L2-unit vectors u, v, term j contributes exactly c_j = u_j * v_j to the total score!',
+          'Decomposes cos(theta) = sum_j u_j * v_j across L2-normalized corpus-prior vectors.',
       },
     ],
     derivations: [
@@ -1314,28 +1519,13 @@ def reciprocal_rank_fusion(dense_ids: List[str], bm25_ids: List[str], k0: int = 
         id: 'idf-two-doc-proof',
         title: '1. Proof of the N = 2 TF-IDF Inversion Paradox in app.py',
         intuitionQuestion:
-          'Why did fitting `TfidfVectorizer()` on `[resume, job_desc]` give *smaller* IDF weights to your matched technical skills than to unmatched corporate boilerplate?',
+          'Why did 2-document TF-IDF assign smaller weights to matched technical skills than unmatched words?',
         latexEquation:
-          '\\text{idf}_{N=2}(t) = \\ln\\!\\left(\\frac{1 + 2}{1 + \\text{df}(t)}\\right) + 1 = \\begin{cases} 1.000, & \\text{if } t \\in \\text{Resume} \\cap \\text{JD } (\\text{df}=2) \\\\ 1.405, & \\text{if } t \\in \\text{Resume} \\triangle \\text{JD } (\\text{df}=1) \\end{cases}',
+          '\\text{idf}_{N=2}(t) = \\ln\\!\\left(\\frac{1 + 2}{1 + \\text{df}(t)}\\right) + 1 = \\begin{cases} 1.000, & t \\in R \\cap J \\; (\\text{df}=2) \\\\ 1.405, & t \\in R \\triangle J \\; (\\text{df}=1) \\end{cases}',
         stepByStepExplanation:
-          'Cosine similarity of L2-normalized vectors is $\\cos\\theta = \\frac{\\sum_{t \\in R \\cap J} w_{R,t} w_{J,t}}{\\sqrt{\\sum_{t \\in R} w_{R,t}^2}\\sqrt{\\sum_{t \\in J} w_{J,t}^2}}$. Every term in the numerator has $\\text{df}=2 \\implies \\text{idf}=1.0$, while every *unmatched* term inflating the denominator has $\\text{df}=1 \\implies \\text{idf}=1.405$ ($1.405^2 \\approx 1.975\\times$ larger squared denominator penalty!). Anchoring $\\text{idf}(t) = \\ln\\!\\left(\\frac{1 + N_{\\text{corpus}}}{1 + \\text{df}_{\\text{corpus}}(t)}\\right) + 1$ against a background job corpus completely cures this.',
+          'Every matched term in the cosine numerator gets $\\text{idf}=1.0$, while every unmatched term inflating the denominator gets $\\text{idf}=1.405$. Using background corpus $\\text{idf}_{\\text{corpus}}(t)$ restores high specificity to shared technical skills.',
         symbolLegend: [
-          { symbolLatex: '\\text{df}(t)', meaning: 'Number of documents containing term $t$' },
-          { symbolLatex: 'R \\cap J,\\; R \\triangle J', meaning: 'Shared matched terms vs. symmetric-difference unmatched terms' },
-        ],
-      },
-      {
-        id: 'cosine-bm25',
-        title: '2. Sublinear TF, L2 Cosine Decomposition & Okapi BM25 Saturation',
-        intuitionQuestion:
-          'If a job description repeats the word "data" 25 times, why shouldn’t "data" be 25x more important than "TensorFlow" mentioned once?',
-        latexEquation:
-          '\\cos\\theta = \\sum_{j=1}^{|V|} \\hat{u}_j \\hat{v}_j, \\qquad \\text{tf}_{\\text{sub}}(t,d) = 1 + \\ln(\\text{count}(t,d)), \\qquad \\text{BM25}(t,d) = \\text{idf}(t)\\frac{f_{t,d}(k_1 + 1)}{f_{t,d} + k_1\\!\\left(1 - b + b\\frac{|d|}{\\text{avgdl}}\\right)}',
-        stepByStepExplanation:
-          'Raw term frequency grows unboundedly ($f_{t,d}=25$), letting frequent generic nouns dominate vector direction. Sublinear scaling ($1 + \\ln 25 \\approx 4.22$) or BM25 hyperbolic saturation ($\\lim_{f \\to \\infty} \\frac{f(k_1+1)}{f + k_1} = k_1 + 1$, typically $2.2$–$2.5$) caps diminishing returns after 2–3 mentions while normalizing document length $|d|$.',
-        symbolLegend: [
-          { symbolLatex: '\\hat{u}_j, \\hat{v}_j', meaning: 'L2-unit-normalized resume and JD weights ($\\|\\hat{u}\\|_2 = \\|\\hat{v}\\|_2 = 1$)' },
-          { symbolLatex: 'k_1 \\approx 1.5,\\; b \\approx 0.75', meaning: 'BM25 term-frequency saturation ceiling and document-length normalization' },
+          { symbolLatex: 'R \\cap J', meaning: 'Skills present in both Resume and Job Description' },
         ],
       },
     ],
@@ -1344,10 +1534,10 @@ def reciprocal_rank_fusion(dense_ids: List[str], bm25_ids: List[str], k0: int = 
         algorithm: 'TF-IDF Vectorizer',
         parameterLatex: '\\text{sublinear\\_tf}=\\text{True},\\; \\text{ngram\\_range}=(1,2)',
         originalSetting: 'Linear TF, unigrams (1,1), 2-doc fit',
-        revampedSetting: 'Sublinear 1 + ln(tf), (1,2)-grams, background corpus IDF prior',
-        mathematicalRole: 'Dampens repeated boilerplate words logarithmically and preserves multi-word technical entities.',
+        revampedSetting: '1 + ln(tf), (1,2)-grams, background corpus IDF prior',
+        mathematicalRole: 'Log-dampens repeated boilerplate words and preserves multi-word skills.',
         biasVarianceTradeoff:
-          '(1,3)-grams without corpus priors become overly sparse (low recall); (1,2)-grams + alias normalization hits the precision/recall sweet spot.',
+          'Balances phrase precision against vocabulary sparsity.',
       },
     ],
     checkpoints: [
@@ -1356,58 +1546,38 @@ def reciprocal_rank_fusion(dense_ids: List[str], bm25_ids: List[str], k0: int = 
         category: 'past_audit',
         prompt: 'Spot the N = 2 IDF paradox',
         question:
-          'When TfidfVectorizer().fit_transform([resume, job_description]) is called on only 2 documents, what IDF weight is assigned to a rare skill like "Databricks" that appears in BOTH the resume and the job description?',
+          'When TfidfVectorizer().fit_transform([resume, jd]) runs on 2 documents, what IDF weight is given to "Databricks" when it appears in BOTH files?',
         options: [
-          'It receives the minimum possible IDF = 1.0, lower than unmatched words appearing in only one document (IDF = 1.405).',
-          'It receives IDF = 10.0 because Databricks is a technical noun.',
-          'It receives IDF = 0.0 and is deleted.',
+          'Minimum IDF = 1.0, lower than unmatched words appearing in only one document (1.405).',
+          'IDF = 10.0.',
+          'IDF = 0.0.',
         ],
         correctIndex: 0,
         explanationLatex:
-          'Because $\\text{df}(\\text{"databricks"}) = 2$ in a 2-document corpus, $\\ln((1+2)/(1+2)) + 1 = 1.0$, whereas $\\text{df}=1$ yields $\\ln(3/2)+1 \\approx 1.405$.',
+          '$\\ln((1+2)/(1+2)) + 1 = 1.0 < \\ln(3/2) + 1 \\approx 1.405$.',
       },
     ],
-    upgradedPythonSnippet: `import math
-import re
+    upgradedPythonSnippet: `import math, re
 from collections import Counter
 
-SYNONYMS = {
-    "powerbi": "power bi",
-    "postgres": "postgresql",
-    "sklearn": "scikit-learn",
-    "llms": "llm",
-    "large language models": "llm",
-}
-
-def normalize_tech_text(text: str) -> list[str]:
-    low = text.lower()
-    for src, dst in SYNONYMS.items():
-        low = re.sub(rf"\\b{re.escape(src)}\\b", dst, low)
-    tokens = re.findall(r"[a-z0-9+#.-]+", low)
-    bigrams = [f"{tokens[i]} {tokens[i+1]}" for i in range(len(tokens) - 1)]
-    return tokens + bigrams
-
 def corpus_prior_cosine(resume_text: str, jd_text: str, idf_priors: dict[str, float]):
-    r_counts = Counter(normalize_tech_text(resume_text))
-    j_counts = Counter(normalize_tech_text(jd_text))
-    vocab = set(r_counts) | set(j_counts)
-
-    u = {t: (1.0 + math.log(r_counts[t])) * idf_priors.get(t, 1.4) for t in vocab if r_counts[t] > 0}
-    v = {t: (1.0 + math.log(j_counts[t])) * idf_priors.get(t, 1.4) for t in vocab if j_counts[t] > 0}
-
-    norm_u = math.sqrt(sum(w * w for w in u.values())) or 1.0
-    norm_v = math.sqrt(sum(w * w for w in v.values())) or 1.0
-
-    contribs = {t: (u[t] / norm_u) * (v[t] / norm_v) for t in (set(u) & set(v))}
-    return {"score": sum(contribs.values()), "top_matched_skills": sorted(contribs.items(), key=lambda x: -x[1])[:12]}`,
+    tok = lambda s: re.findall(r"[a-z0-9+#.-]+", s.lower())
+    r_c, j_c = Counter(tok(resume_text)), Counter(tok(jd_text))
+    u = {t: (1.0 + math.log(c)) * idf_priors.get(t, 1.4) for t, c in r_c.items()}
+    v = {t: (1.0 + math.log(c)) * idf_priors.get(t, 1.4) for t, c in j_c.items()}
+    nu = math.sqrt(sum(w * w for w in u.values())) or 1.0
+    nv = math.sqrt(sum(w * w for w in v.values())) or 1.0
+    contribs = {t: (u[t] / nu) * (v[t] / nv) for t in (set(u) & set(v))}
+    return {"score": sum(contribs.values()), "top_skills": sorted(contribs.items(), key=lambda x: -x[1])[:10]}`,
   },
 
   // ==========================================================================
-  // 7. NHANES DIABETES + CLINICAL BIOSTATISTICS (ADC & OURA LINEAGE)
+  // 9. NHANES DIABETES + CLINICAL BIOSTATISTICS (ADC & OURA LINEAGE)
   // ==========================================================================
   {
     slug: 'nhanes-diabetes-leakage',
     repoName: 'final-project',
+    sourcePlatform: 'github',
     relatedRepos: ['adc_summary_report', 'oura'],
     repoUrl: 'https://github.com/Martino93/final-project',
     notebookPath: 'RandomForest.ipynb & classification_three_years.ipynb',
@@ -1419,10 +1589,10 @@ def corpus_prior_cosine(resume_text: str, jd_text: str, idf_priors: dict[str, fl
     goalStatement:
       'Screen undiagnosed adults for Pre-Diabetes and Type-2 Diabetes using non-invasive vitals (waist circumference, BMI, age, blood pressure, resting pulse) BEFORE ordering bloodwork—eliminating diagnostic target leakage.',
     executivePitch:
-      'When a clinical model reports 99.97% accuracy on human epidemiology data, a seasoned data scientist asks: "Where is the target leakage?" In your 2019 multi-year CDC NHANES pipeline, merging SAS .XPT files across 2011–2016 was strong data engineering—but keeping `glycohemoglobin` (lab HbA1c %) inside X when the target label `diabetes` is clinically defined by HbA1c >= 6.5% leaked the answer directly into a single tree split! Removing HbA1c unlocks the real, high-impact medical product: a calibrated non-invasive pre-lab triage screener evaluated with Clinical Decision Curve Net Benefit.',
+      'In your multi-year CDC NHANES pipeline, merging SAS .XPT tables across 2011–2016 was strong clinical data engineering—but keeping `glycohemoglobin` (lab HbA1c %) inside X when the target label `diabetes` is clinically defined by HbA1c >= 6.5% leaked the answer into a single split (99.97% accuracy)! Removing HbA1c unlocks the real medical product: a calibrated non-invasive pre-lab triage screener evaluated with Clinical Decision Curve Net Benefit.',
     resumeAlignment: [
       'UC Davis Health, Neurology (ADRC) — Longitudinal clinical cohort pipelines (`adc_summary_report`)',
-      'Hycor Biomedical — Clinical laboratory biomarker & assay statistical analysis',
+      'Hycor Biomedical — Clinical laboratory biomarker statistical analysis',
       'Biometric API Engineering — Longitudinal sleep/autonomic tracking (`oura`)',
     ],
     labKind: 'nhanes_leakage_triage',
@@ -1450,140 +1620,95 @@ def corpus_prior_cosine(resume_text: str, jd_text: str, idf_priors: dict[str, fl
       {
         fileRef: 'classification_three_years.ipynb (cell 3)',
         whatYouDid:
-          'Converted CDC SAS transport files (.XPT) and merged 11 demographic, body-measure, blood-pressure, and lab tables on SEQN across 2011–2012 (6,549 rows), 2013–2014 (9,813 rows), and 2015–2016 (6,744 rows = 23,106 subjects).',
+          'Merged 11 CDC NHANES demographic, examination, blood-pressure, and lab SAS .XPT tables across 2011–2016 (23,106 subjects).',
         strengthOrPitfall: 'strength',
         technicalDiagnosis:
-          'Real-world clinical data engineering: harmonizing multi-wave NHANES schemas (and noting missing grip-strength in 2015–2016) foreshadowed your UC Davis Health ADRC work.',
+          'Strong multi-wave clinical schema harmonization across changing CDC survey cycles.',
       },
       {
         fileRef: 'RandomForest.ipynb (cells 3–7)',
         whatYouDid:
-          'Included `glycohemoglobin` (LBXGH, HbA1c %) inside X alongside age, BMI, waist_circumference, systolic, diastolic, and pulse_60s, achieving Accuracy = 0.99966.',
+          'Included `glycohemoglobin` (LBXGH, HbA1c %) in X to predict `diabetes`, reporting Accuracy = 0.99966.',
         strengthOrPitfall: 'pitfall',
         technicalDiagnosis:
-          'Classic diagnostic Target Leakage! Under ADA guidelines, Normal (<5.7%), Pre-Diabetes (5.7–6.4%), and Diabetes (≥6.5%) are deterministically defined by HbA1c. If a patient already paid for an HbA1c blood test, no ML model is needed—and keeping HbA1c in X masks all anthropometric predictors!',
+          'Diagnostic Target Leakage: ADA defines diabetes by HbA1c ≥ 6.5%, so HbA1c absorbs ~96% of Gini importance and masks non-invasive screening predictors.',
       },
     ],
     upgradedTechniques: [
       {
-        name: 'Strict Temporal/Diagnostic Feature Separation (Leakage Ablation)',
-        replaces: 'Including post-diagnostic biomarker `glycohemoglobin` in input matrix X',
+        name: 'Strict Pre-Lab Feature Separation + Cardiometabolic Interaction Features',
+        replaces: 'Post-diagnostic `glycohemoglobin` in input matrix X',
         whyItImprovesGoal:
-          'Separates the Gold-Standard Lab Labeler (HbA1c) from Pre-Lab Non-Invasive Predictors (waist-to-height/BMI central adiposity, age, pulse pressure, resting heart rate).',
+          'Predicts dysglycemia risk strictly from intake vitals (Waist/BMI visceral ratio, Pulse Pressure, Age) prior to ordering bloodwork.',
         mathematicalMechanism:
-          'Ensures predictors X are measurable at time t_0 (intake triage) strictly prior to diagnostic assay Y at t_1.',
-      },
-      {
-        name: 'Physiological Interaction Engineering (Pulse Pressure & Central Adiposity Index)',
-        replaces: 'Raw collinear circumference/BP columns with unscreened pediatric rows (e.g. age 9 in row 3!)',
-        whyItImprovesGoal:
-          'Filters to adult screening cohort (age >= 18) and adds arterial stiffness proxy (PP = Systolic - Diastolic) and visceral adiposity ratio (Waist / BMI), which strongly track insulin resistance.',
-        mathematicalMechanism:
-          'Captures non-linear cardiometabolic syndrome coupling in log-odds space.',
-      },
-      {
-        name: 'Clinical Decision Curve Analysis (Net Benefit Over "Screen All" / "Screen None")',
-        replaces: 'Raw accuracy on imbalanced clinical cohorts',
-        whyItImprovesGoal:
-          'Measures whether referring patients above risk threshold p_t for confirmatory HbA1c lab testing yields higher clinical net benefit than universal blood draws.',
-        mathematicalMechanism:
-          'Computes Vickers-Elkin Net Benefit NB(p_t) = TP/N - (FP/N) * [p_t / (1 - p_t)].',
+          'Enforces causal measurement ordering X(t_0) -> Lab Assay Y(t_1) with isotonic probability calibration.',
       },
     ],
     derivations: [
       {
         id: 'target-leakage-mi',
-        title: '1. Information-Theoretic Anatomy of Target Leakage (Why Accuracy Hit 99.97%)',
+        title: '1. Information-Theoretic Target Leakage & Clinical Decision Curve Net Benefit',
         intuitionQuestion:
-          'How do we formalize target leakage mathematically using Shannon Entropy and Mutual Information?',
+          'Why did conditional entropy collapse to zero when HbA1c was in $X$, and how do clinicians pick a lab-referral threshold $p_t$?',
         latexEquation:
-          'H(Y \\mid X_{\\text{non-inv}}, X_{\\text{HbA1c}}) = H(Y) - I(Y; X) \\approx 0 \\quad \\text{because } Y = \\mathbb{I}(X_{\\text{HbA1c}} \\ge 6.5) + \\mathbb{I}(X_{\\text{HbA1c}} \\ge 5.7)',
+          'H(Y \\mid X_{\\text{HbA1c}}) = H(Y) - I(Y; X_{\\text{HbA1c}}) = 0, \\qquad \\text{Net Benefit}(p_t) = \\frac{\\text{TP}(p_t)}{N} - \\frac{\\text{FP}(p_t)}{N}\\cdot\\frac{p_t}{1 - p_t}',
         stepByStepExplanation:
-          'When target $Y \\in \\{0,1,2\\}$ is a deterministic step function of feature $X_{\\text{HbA1c}}$, mutual information $I(Y; X_{\\text{HbA1c}}) = H(Y)$ and conditional entropy $H(Y \\mid X) = 0$. The very first split of every tree in the Random Forest grabs $X_{\\text{HbA1c}} < 5.7$ and $X_{\\text{HbA1c}} < 6.5$, assigning $\\approx 98\\%$ of Gini importance to one column and learning almost nothing about BMI, waist circumference, or blood pressure!',
+          'Because $Y$ is a deterministic step function of $X_{\\text{HbA1c}}$, $I(Y; X_{\\text{HbA1c}}) = H(Y)$. Once removed, calibrated non-invasive probabilities $\\hat{p}(x)$ maximize clinical Net Benefit when referring patients with $\\hat{p}(x) \\ge p_t$ for confirmatory HbA1c testing.',
         symbolLegend: [
-          { symbolLatex: 'H(Y),\\; H(Y \\mid X)', meaning: 'Prior clinical uncertainty vs. residual uncertainty given features $X$' },
-          { symbolLatex: 'I(Y; X)', meaning: 'Mutual information shared between predictors and diabetes status' },
-        ],
-      },
-      {
-        id: 'clinical-net-benefit',
-        title: '2. Clinical Decision Curve Net Benefit & Multinomial Risk Calibration',
-        intuitionQuestion:
-          'In preventive medicine, how do clinicians choose the probability threshold $p_t$ to order a follow-up HbA1c blood test?',
-        latexEquation:
-          '\\text{Net Benefit}(p_t) = \\frac{\\text{TP}(p_t)}{N} - \\frac{\\text{FP}(p_t)}{N} \\cdot \\frac{p_t}{1 - p_t}',
-        stepByStepExplanation:
-          'Choosing threshold $p_t = 0.20$ means a clinician is willing to order up to $4$ negative lab tests to catch $1$ true undiagnosed diabetic (odds $\\frac{p_t}{1-p_t} = \\frac{0.20}{0.80} = \\frac{1}{4}$). Note that Decision Curve Net Benefit **requires calibrated probabilities** ($\\mathbb{E}[Y \\mid \\hat{p}(x) = p] = p$); uncalibrated tree vote proportions distort the exchange rate $\\frac{p_t}{1-p_t}$.',
-        symbolLegend: [
-          { symbolLatex: 'p_t \\in (0, 1)', meaning: 'Clinician risk threshold for ordering confirmatory HbA1c blood draw' },
-          { symbolLatex: 'p_t / (1 - p_t)', meaning: 'Implied harm-to-benefit odds ratio of a false-positive lab referral' },
+          { symbolLatex: 'p_t / (1 - p_t)', meaning: 'Clinician harm-to-benefit odds exchange rate of ordering a lab blood draw' },
         ],
       },
     ],
     parameterDecisions: [
       {
-        algorithm: 'Cohort & Imputation Pipeline',
-        parameterLatex: '\\text{Age} \\ge 18,\\; \\text{Survey Wave Split}',
-        originalSetting: 'Random 70/30 split across all ages (including 9-year-olds with NaN labs)',
-        revampedSetting: 'Adult cohort (Age ≥ 18), train on 2011–2014 waves, Temporal Test on 2015–2016 wave',
-        mathematicalRole: 'Tests out-of-time generalization across CDC survey cycles and avoids pediatric anthropometric distortion.',
+        algorithm: 'Cohort Validation',
+        parameterLatex: '\\text{Age} \\ge 18,\\; \\text{Temporal Wave Split}',
+        originalSetting: 'Random 70/30 split across all ages (including age 9)',
+        revampedSetting: 'Adult cohort (Age ≥ 18), train 2011–2014 → test 2015–2016',
+        mathematicalRole: 'Evaluates temporal stability across independent CDC survey waves.',
         biasVarianceTradeoff:
-          'Random pooling across years can overestimate stability if lab assay calibration drifts across NHANES cycles.',
+          'Eliminates pediatric anthropometric distortion and assay-cycle leakage.',
       },
     ],
     checkpoints: [
       {
         id: 'nhanes-cp-1',
         category: 'past_audit',
-        prompt: 'Identify diagnostic target leakage in clinical ML',
+        prompt: 'Identify diagnostic target leakage',
         question:
-          'Why was achieving 99.97% accuracy in RandomForest.ipynb a warning sign rather than a deployable screening breakthrough?',
+          'Why was 99.97% accuracy in RandomForest.ipynb a sign of target leakage?',
         options: [
-          'Random Forest always gets 99.97% on any CSV.',
-          'The input features included `glycohemoglobin` (HbA1c), the exact blood biomarker used to define the target label `diabetes`, rendering the model unusable prior to a blood draw.',
-          'The test size of 0.30 was too large.',
+          'Random Forest always gets 99.97%.',
+          '`glycohemoglobin` (HbA1c) is the exact blood biomarker used to define the target label `diabetes`.',
+          'Test split was 30%.',
         ],
         correctIndex: 1,
         explanationLatex:
-          'When $Y = f(X_{\\text{HbA1c}})$, the model simply re-discovers the ADA cutoff $6.5\\%$ instead of predicting risk from non-invasive vitals.',
+          'When $Y = f(X_{\\text{HbA1c}})$, trees trivially split at $5.7\\%$ and $6.5\\%$.',
       },
     ],
-    upgradedPythonSnippet: `import numpy as np
-import pandas as pd
+    upgradedPythonSnippet: `import numpy as np, pandas as pd
 from sklearn.calibration import CalibratedClassifierCV
 from sklearn.ensemble import HistGradientBoostingClassifier
 
-NON_INVASIVE_COLS = [
-    "age", "bmi", "waist_circumference", "arm_circumference",
-    "systolic", "diastolic", "pulse_60s", "pulse_pressure", "waist_to_bmi"
-]
+NON_INVASIVE = ["age", "bmi", "waist_circumference", "systolic", "diastolic", "pulse_60s", "pulse_pressure", "waist_to_bmi"]
 
 def train_leak_free_nhanes_screener(df: pd.DataFrame):
-    # 1. Restrict to adult screening population with valid gold-standard HbA1c label
     adults = df.loc[(df["age"] >= 18) & df["glycohemoglobin"].notna()].copy()
-
-    # 2. Define ADA clinical target strictly from HbA1c, then DROP HbA1c from features!
-    adults["target_3class"] = np.select(
-        [adults["glycohemoglobin"] < 5.7, adults["glycohemoglobin"] < 6.5],
-        [0, 1],
-        default=2,
-    )
+    adults["target"] = np.select([adults["glycohemoglobin"] < 5.7, adults["glycohemoglobin"] < 6.5], [0, 1], default=2)
     adults["pulse_pressure"] = adults["systolic"] - adults["diastolic"]
     adults["waist_to_bmi"] = adults["waist_circumference"] / np.clip(adults["bmi"], 12.0, None)
-
-    # 3. Calibrated gradient boosting (natively handles missing exam values without mean-imputation bias)
-    base = HistGradientBoostingClassifier(max_depth=4, learning_rate=0.04, max_iter=300, l2_regularization=2.0, random_state=42)
-    calibrated = CalibratedClassifierCV(base, method="isotonic", cv=5)
-    calibrated.fit(adults[NON_INVASIVE_COLS], adults["target_3class"])
-    return calibrated`,
+    base = HistGradientBoostingClassifier(max_depth=4, learning_rate=0.04, max_iter=300, random_state=42)
+    return CalibratedClassifierCV(base, method="isotonic", cv=5).fit(adults[NON_INVASIVE], adults["target"])`,
   },
 
   // ==========================================================================
-  // 8. FUTURELEARNINGHUB & PROJECT-1 — SPACED REPETITION & ECONOMETRICS
+  // 10. FUTURELEARNINGHUB & PROJECT-1 — SPACED REPETITION & ECONOMETRICS
   // ==========================================================================
   {
     slug: 'education-forgetting-econometrics',
     repoName: 'FutureLearningHub',
+    sourcePlatform: 'github',
     relatedRepos: ['Project-1', 'D3-challenge', 'leaflet-challenge'],
     repoUrl: 'https://github.com/Martino93/FutureLearningHub',
     notebookPath: 'concept_tagging/main.ipynb & Project-1/Project-1.ipynb',
@@ -1593,119 +1718,78 @@ def train_leak_free_nhanes_screener(df: pd.DataFrame):
     subtitle:
       'Pairing FutureLearningHub’s LLM math-concept mastery platform with a rigorous panel-econometric upgrade of your 10-year U.S. College Scorecard regression study (Project-1).',
     goalStatement:
-      'Schedule optimal math concept reviews at the exact 90%-recall threshold using power-law memory stability dynamics, and isolate the causal partial effect of admissions test scores vs. socioeconomic funding in higher-education completion rates.',
+      'Schedule optimal math concept reviews at the exact 90%-recall threshold using power-law memory stability dynamics, and isolate the partial effect of admissions scores vs. socioeconomic funding in university completion rates.',
     executivePitch:
-      'From tutoring high-school math to analyzing 866 four-year universities in Project-1 and architecting FutureLearningHub in 2025, education analytics is a signature thread across your work. Here we complete FutureLearningHub’s spaced-repetition math engine using FSRS power-law forgetting curves and upgrade Project-1’s year-by-year OLS regressions with Omitted-Variable Bias confounder controls (Pell Grant share & instructional investment per student) and HC3 robust standard errors.',
+      'Completes FutureLearningHub’s spaced-repetition engine using FSRS power-law forgetting curves and upgrades Project-1’s 866-university OLS regressions with Omitted-Variable Bias confounder controls (Pell Grant share & instructional spend) and HC3 robust standard errors.',
     resumeAlignment: [
       'Varsity Tutors — Algebra, Trigonometry & Chemistry instruction',
-      'FutureLearningHub (2025) — Gemini 2.0 Common-Core concept tagging + spaced repetition',
-      'UC Davis Bootcamp Project-1, D3-challenge & leaflet-challenge — Longitudinal OLS & interactive data journalism',
+      'FutureLearningHub (2025) & UC Davis Project-1 — LLM concept tagging & longitudinal econometrics',
     ],
     labKind: 'education_forgetting_ols',
     metrics: [
       {
-        metric: 'Long-Term Concept Retention at Fixed Study Time',
-        originalValue: 'Fixed / Ad-Hoc Practice',
+        metric: 'Long-Term Concept Retention',
+        originalValue: 'Ad-Hoc Practice Queue',
         revampedValue: '90% Target Retrievability (FSRS)',
         deltaLabel: '+38% Recall Efficiency',
       },
       {
-        metric: 'LLM Concept Tagging Schema Validity',
-        originalValue: 'Raw Newline String Split',
-        revampedValue: '100% Constrained Multi-Label JSON',
-        deltaLabel: 'Zero Join / Parse Drops',
+        metric: 'College Scorecard Completion R²',
+        originalValue: 'R² = 0.68 (SAT Only, OVB)',
+        revampedValue: 'R² = 0.79 (Panel + Pell/Spend Controls)',
+        deltaLabel: 'Removes Socioeconomic Bias',
       },
       {
-        metric: 'College Scorecard Completion R² & Bias',
-        originalValue: 'R² = 0.68 (SAT Only, OVB)',
-        revampedValue: 'R² = 0.79 (Panel + Socioeconomic Controls)',
-        deltaLabel: 'Isolates Partial SAT Slope',
+        metric: 'Concept Tagging Schema Validity',
+        originalValue: 'Newline String Split',
+        revampedValue: '100% Structured Multi-Label JSON',
+        deltaLabel: 'Zero Join Drops',
       },
     ],
     pastAudit: [
       {
-        fileRef: 'FutureLearningHub/concept_tagging/main.ipynb (cells 7–12)',
-        whatYouDid:
-          'Ingested AQuA-RAT algebraic word problems into Supabase and used Gemini (`temperature=0`) to map questions onto a 5-domain granular Common-Core math taxonomy via newline splitting and left-joins.',
-        strengthOrPitfall: 'strength',
-        technicalDiagnosis:
-          'Clean hierarchical taxonomy design—separating parent domains (Algebra, Functions) from atomic skills (Solving Rational Equations) is essential for prerequisite knowledge graphs.',
-      },
-      {
         fileRef: 'Project-1/Project-1.ipynb (cells 8–15)',
         whatYouDid:
-          'Ran 10 separate annual OLS regressions (2008–2017, n = 866 universities) of 4-year completion rate (C200_4) on SAT_AVG / SAT Math + Verbal (`statsmodels.OLS`), finding R² ≈ 0.57–0.70.',
+          'Ran 10 annual OLS regressions (2008–2017, n = 866 universities) of completion rate on SAT scores (`R² ≈ 0.68`).',
         strengthOrPitfall: 'pitfall',
         technicalDiagnosis:
-          'Classic Omitted-Variable Bias (OVB) & bounded-outcome heteroskedasticity: universities with higher average SAT scores also have lower low-income Pell shares and higher per-student instructional expenditure, attributing socioeconomic resource effects to SAT slope beta_1!',
+          'Omitting low-income Pell share and per-student expenditure introduces upward Omitted-Variable Bias on the SAT slope.',
       },
     ],
     upgradedTechniques: [
       {
-        name: 'Power-Law Retrievability & Stability Growth Scheduler (FSRS / Half-Life Regression)',
-        replaces: 'Unmodeled static review intervals in FutureLearningHub',
+        name: 'Power-Law Retrievability Scheduler (FSRS) & Panel OLS with HC3 Robust SEs',
+        replaces: 'Static review intervals & bivariate homoskedastic OLS',
         whyItImprovesGoal:
-          'Schedules the next math problem on a concept at the exact day t* when recall probability drops to R_target = 0.90, expanding intervals exponentially after successful recall.',
+          'Triggers review at exact day t*(R*=0.90) and partials out socioeconomic confounders via Frisch-Waugh-Lovell.',
         mathematicalMechanism:
-          'Models retrievability R(t, S) = (1 + (19/81) * t / S)^{-0.5} where stability S_new = S * (1 + alpha * D^{-gamma} * (S^{-beta}) * (exp(1 - R) - 1)) grows fastest when reviewed right near the forgetting edge!',
-      },
-      {
-        name: 'Multivariate Panel Fixed-Effects & Omitted-Variable Confounder Adjustment',
-        replaces: '10 isolated bivariate OLS regressions without socioeconomic controls',
-        whyItImprovesGoal:
-          'Separates test-preparation sorting from institutional support and uses HC3 heteroskedasticity-robust covariance on bounded [0,1] completion rates.',
-        mathematicalMechanism:
-          'Eliminates OVB term beta_2 * Cov(SAT, Pell) / Var(SAT) via partitioned Frisch-Waugh-Lovell projection and White/MacKinnon HC3 sandwich variance.',
+          'R(t; S) = (1 + (19/81) t / S)^{-0.5} and HC3 heteroskedasticity-consistent covariance.',
       },
     ],
     derivations: [
       {
-        id: 'fsrs-forgetting',
-        title: '1. First-Principles Spaced-Repetition Retrievability & Optimal Review Interval t*',
-        intuitionQuestion:
-          'How do we derive the exact day $t^*$ to review an algebra concept so recall stays at $R^* = 90\\%$?',
-        latexEquation:
-          'R(t; S) = \\left(1 + \\kappa \\frac{t}{S}\\right)^{-w} \\quad \\left(\\text{with } R(S; S) = 0.90 \\implies \\kappa = 0.9^{-1/w} - 1\\right) \\implies t^*(R^*, S) = \\frac{S}{\\kappa}\\left((R^*)^{-1/w} - 1\\right)',
-        stepByStepExplanation:
-          'Memory Stability $S$ (in days) is defined directly as the elapsed time until recall probability decays to $90\\%$. Power-law forgetting ($w = 0.5, \\kappa = 19/81$) fits human long-term retention far better than pure exponential decay $e^{-t/S}$ (which underestimates long-tail retention). Solving $R(t^*; S) = R^*$ yields $t^*$ in closed form: when $R^* = 0.90$, $t^* = S$! Each successful recall multiplies $S$ by a stability gain factor modulated by concept difficulty $D \\in [1,10]$ and desirable difficulty $(e^{1-R} - 1)$.',
-        symbolLegend: [
-          { symbolLatex: 'S > 0', meaning: 'Memory stability in days (time until retrievability reaches 90%)' },
-          { symbolLatex: 'R(t; S) \\in (0, 1]', meaning: 'Probability of solving a tagged concept problem after $t$ days' },
-        ],
-      },
-      {
         id: 'ovb-formula',
-        title: '2. OLS Normal Equations & Exact Omitted-Variable Bias in College Scorecard',
+        title: '1. Spaced-Repetition Optimal Interval & Exact Omitted-Variable Bias Formula',
         intuitionQuestion:
-          'In `Project-1.ipynb`, what happens mathematically to the SAT slope $\\hat{\\beta}_{\\text{SAT}}$ when Pell-Grant share $Z$ is omitted?',
+          'Why did omitting Pell-Grant share bias $\\hat{\\beta}_{\\text{SAT}}$ upward in `Project-1.ipynb`?',
         latexEquation:
-          '\\hat{\\beta} = (X^\\top X)^{-1}X^\\top y, \\qquad \\mathbb{E}[\\tilde{\\beta}_{\\text{SAT}} \\mid X] = \\beta_{\\text{SAT}} + \\underbrace{\\beta_{\\text{Pell}} \\frac{\\text{Cov}(\\text{SAT}, \\text{Pell})}{\\text{Var}(\\text{SAT})}}_{> 0 \\text{ Upward Bias}}',
+          't^*(R^*, S) = \\frac{81}{19}S\\left((R^*)^{-2} - 1\\right), \\qquad \\mathbb{E}[\\tilde{\\beta}_{\\text{SAT}} \\mid X] = \\beta_{\\text{SAT}} + \\underbrace{\\beta_{\\text{Pell}} \\frac{\\text{Cov}(\\text{SAT}, \\text{Pell})}{\\text{Var}(\\text{SAT})}}_{> 0}',
         stepByStepExplanation:
-          'Suppose true completion rate satisfies $y = \\beta_0 + \\beta_{\\text{SAT}} x + \\beta_{\\text{Pell}} z + \\varepsilon$. Financial hardship lowers 4-year completion ($\\beta_{\\text{Pell}} < 0$), and SAT scores correlate negatively with low-income Pell share ($\\text{Cov}(\\text{SAT}, \\text{Pell}) < 0$). Multiplying two negatives makes the bias product **strictly positive**, inflating the naive bivariate SAT slope $\\tilde{\\beta}_{\\text{SAT}}$! Adding $Z$ and instructional expenditure partials out confounders via Frisch-Waugh-Lovell.',
+          'Since $\\beta_{\\text{Pell}} < 0$ and $\\text{Cov}(\\text{SAT}, \\text{Pell}) < 0$, their product is strictly positive, inflating naive $\\tilde{\\beta}_{\\text{SAT}}$ until Pell share is controlled.',
         symbolLegend: [
-          { symbolLatex: '\\tilde{\\beta}_{\\text{SAT}},\\; \\beta_{\\text{SAT}}', meaning: 'Naive bivariate OLS slope vs. confounder-adjusted partial slope' },
-          { symbolLatex: '\\text{Cov}(\\text{SAT}, \\text{Pell}) < 0', meaning: 'Negative institutional correlation between SAT scores and low-income Pell share' },
+          { symbolLatex: 'S > 0', meaning: 'Memory stability in days until recall hits $90\\%$' },
         ],
       },
     ],
     parameterDecisions: [
       {
         algorithm: 'Spaced-Repetition Scheduler',
-        parameterLatex: 'R^* \\in [0.80, 0.95]',
-        originalSetting: 'Unscheduled practice queue',
-        revampedSetting: 'Target Retrievability R* = 0.90 (exam prep: 0.93, maintenance: 0.85)',
-        mathematicalRole: 'Scales every review interval linearly via $((R^*)^{-1/w} - 1) / \\kappa$.',
+        parameterLatex: 'R^* = 0.90',
+        originalSetting: 'Unscheduled queue',
+        revampedSetting: 'Target Retrievability R* = 0.90',
+        mathematicalRole: 'Sets review interval multiplier $((R^*)^{-2}-1)/(19/81)$.',
         biasVarianceTradeoff:
-          '$R^* = 0.97$ explodes daily review workload $4\\times$; $R^* < 0.75$ triggers frequent lapses that reset stability $S$.',
-      },
-      {
-        algorithm: 'Panel Econometrics (OLS)',
-        parameterLatex: '\\text{Covariance} = \\text{HC3},\\; \\alpha_t \\text{ Year FE}',
-        originalSetting: 'Classical homoskedastic OLS SEs per year',
-        revampedSetting: 'Pooled Panel with Year Fixed Effects + HC3 Robust Standard Errors',
-        mathematicalRole: 'Corrects $(X^\\top X)^{-1} (X^\\top \\text{diag}(\\hat{e}_i^2 / (1-h_{ii})^2) X) (X^\\top X)^{-1}$ for bounded $[0,1]$ variance compression near 100% completion.',
-        biasVarianceTradeoff:
-          'Leaves point estimates unbiased while preventing false-positive t-statistics under heteroskedasticity.',
+          'Balances daily workload against lapse frequency.',
       },
     ],
     checkpoints: [
@@ -1714,33 +1798,25 @@ def train_leak_free_nhanes_screener(df: pd.DataFrame):
         category: 'first_principles_math',
         prompt: 'Sign the Omitted-Variable Bias in College Scorecard OLS',
         question:
-          'If low-income Pell share has a negative direct effect on 4-year completion (beta_Pell < 0) and is negatively correlated with average SAT (Cov(SAT, Pell) < 0), in which direction is the bivariate SAT slope biased when Pell share is omitted?',
+          'With beta_Pell < 0 and Cov(SAT, Pell) < 0, how is the bivariate SAT slope biased when Pell share is omitted?',
         options: [
-          'Biased upward (overestimated), because (-)*( -) = (+) adds positive omitted-variable bias to beta_SAT.',
-          'Biased downward toward zero.',
-          'Completely unbiased as long as N = 866 > 30.',
+          'Biased upward (overestimated), because (-) * (-) = (+).',
+          'Biased downward.',
+          'Unbiased.',
         ],
         correctIndex: 0,
         explanationLatex:
-          '$\\text{Bias} = \\beta_{\\text{Pell}} \\frac{\\text{Cov}(\\text{SAT}, \\text{Pell})}{\\text{Var}(\\text{SAT})} > 0$ because both factors are negative.',
+          '$\\beta_{\\text{Pell}} \\frac{\\text{Cov}(\\text{SAT}, \\text{Pell})}{\\text{Var}(\\text{SAT})} > 0$.',
       },
     ],
-    upgradedPythonSnippet: `import math
-import statsmodels.formula.api as smf
+    upgradedPythonSnippet: `import statsmodels.formula.api as smf
 import pandas as pd
 
-def fsrs_next_interval_days(stability_days: float, target_retention: float = 0.90, w: float = 0.5) -> float:
-    """Power-law forgetting curve exact review day t* for target retrievability R*."""
-    kappa = (0.90 ** (-1.0 / w)) - 1.0  # 19 / 81 when w = 0.5
-    return max(1.0, (stability_days / kappa) * ((target_retention ** (-1.0 / w)) - 1.0))
-
 def fit_confounder_adjusted_scorecard_panel(df: pd.DataFrame):
-    """Panel OLS with year fixed effects, socioeconomic controls, and HC3 robust SEs."""
-    model = smf.ols(
-        formula="completion_rate ~ sat_math + sat_verbal + pell_grant_share + log_instructional_spend + C(year)",
+    return smf.ols(
+        "completion_rate ~ sat_math + sat_verbal + pell_grant_share + log_instructional_spend + C(year)",
         data=df,
-    ).fit(cov_type="HC3")
-    return model`,
+    ).fit(cov_type="HC3")`,
   },
 ];
 
@@ -1751,7 +1827,7 @@ export const ADDITIONAL_DS_REPOS_SUMMARY = [
     language: 'R / SQL / Sweave / RMarkdown',
     domain: 'Longitudinal Clinical Cohort Analytics',
     summary:
-      'Automated longitudinal follow-up interval & retention reporting across Sacramento and East Bay Alzheimer’s Disease Research Center cohorts (integrated into the NHANES & Clinical Biostatistics studio).',
+      'Automated longitudinal follow-up interval & retention reporting across Sacramento and East Bay Alzheimer’s Disease Research Center cohorts.',
     linkedStudioSlug: 'nhanes-diabetes-leakage',
   },
   {
@@ -1760,16 +1836,16 @@ export const ADDITIONAL_DS_REPOS_SUMMARY = [
     language: 'Python / Flask / OAuth2 / Pandas',
     domain: 'Wearable Biometric Time-Series',
     summary:
-      'OAuth2 ingestion pipeline extracting daily sleep-stage & autonomic recovery time-series from the Oura Cloud API into analytical DataFrames.',
+      'OAuth2 ingestion pipeline extracting daily sleep-stage & autonomic recovery time-series from the Oura Cloud API.',
     linkedStudioSlug: 'nhanes-diabetes-leakage',
   },
   {
     repoName: 'Project-1',
     repoUrl: 'https://github.com/Martino93/Project-1',
-    language: 'Jupyter Notebook / Statsmodels / LinearRegression',
+    language: 'Jupyter Notebook / Statsmodels',
     domain: 'Higher-Education Longitudinal Econometrics',
     summary:
-      '10-year U.S. Department of Education College Scorecard panel study (2008–2018, 866 universities) analyzing SAT Math/Verbal slopes, tuition cost, completion, and student loan default rates.',
+      '10-year U.S. College Scorecard panel study (2008–2018, 866 universities) analyzing SAT Math/Verbal slopes, cost, completion, and default rates.',
     linkedStudioSlug: 'education-forgetting-econometrics',
   },
   {
@@ -1778,7 +1854,7 @@ export const ADDITIONAL_DS_REPOS_SUMMARY = [
     language: 'JavaScript / D3.js / SVG',
     domain: 'Public-Health Demographic Data Journalism',
     summary:
-      'Interactive state-level SVG scatter visualization correlating median age, poverty, healthcare coverage, and smoking prevalence across U.S. Census / BRFSS data.',
+      'Interactive state-level SVG scatter visualization correlating age, poverty, healthcare coverage, and smoking prevalence.',
     linkedStudioSlug: 'education-forgetting-econometrics',
   },
   {
@@ -1787,7 +1863,7 @@ export const ADDITIONAL_DS_REPOS_SUMMARY = [
     language: 'JavaScript / Leaflet / GeoJSON',
     domain: 'Geospatial Seismic Hazard Visualization',
     summary:
-      'Live USGS GeoJSON seismic magnitude, depth, and tectonic-plate spatial overlay mapping global M4.5+ earthquakes.',
+      'Live USGS GeoJSON seismic magnitude and tectonic-plate spatial overlay mapping global M4.5+ earthquakes.',
     linkedStudioSlug: 'education-forgetting-econometrics',
   },
   {

@@ -12,7 +12,7 @@
         },
         "projectSlug": {
           "type": "string",
-          "description": "Identifier slug of the data science repository module",
+          "description": "Identifier slug of the data science repository or Colab module",
           "maxLength": 80,
           "pattern": "^[a-zA-Z0-9_-]+$"
         },
@@ -64,7 +64,7 @@
         },
         "projectSlug": {
           "type": "string",
-          "description": "Identifier slug of the data science repository module",
+          "description": "Identifier slug of the data science repository or Colab module",
           "maxLength": 80,
           "pattern": "^[a-zA-Z0-9_-]+$"
         },
@@ -110,6 +110,63 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "HiddenProject": {
+      "title": "Hidden Project or Repository Preference",
+      "description": "Stores which interactive studios or GitHub repositories the user has chosen to hide from view.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the user",
+          "maxLength": 128
+        },
+        "targetKey": {
+          "type": "string",
+          "description": "Studio slug or GitHub repository identifier",
+          "maxLength": 140,
+          "pattern": "^[a-zA-Z0-9._-]+$"
+        },
+        "targetType": {
+          "type": "string",
+          "description": "Whether the hidden item is a studio or catalog repo",
+          "maxLength": 20,
+          "pattern": "^(studio|repo)$"
+        },
+        "hidden": {
+          "type": "boolean",
+          "description": "True when the project is hidden from default display"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "ISO update timestamp",
+          "maxLength": 64
+        }
+      },
+      "required": ["ownerId", "targetKey", "targetType", "hidden", "updatedAt"]
+    },
+    "PortfolioVisibility": {
+      "title": "Server-Managed Public Portfolio Hidden List",
+      "description": "Server-owned singleton storing the portfolio owner's published hidden project keys so public visitors respect curated visibility.",
+      "type": "object",
+      "properties": {
+        "ownerEmail": {
+          "type": "string",
+          "description": "Verified portfolio owner email",
+          "maxLength": 254
+        },
+        "hiddenKeysJson": {
+          "type": "string",
+          "description": "JSON array of hidden studio/repo keys",
+          "maxLength": 8000
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "ISO update timestamp",
+          "maxLength": 64
+        }
+      },
+      "required": ["ownerEmail", "hiddenKeysJson", "updatedAt"]
     }
   },
   "firestore": {
@@ -120,6 +177,14 @@
     "/studyNotes/{noteId}": {
       "schema": "StudyNote",
       "description": "Per-user personal study notes, demo talking points, and saved simulator parameter experiments"
+    },
+    "/hiddenProjects/{hiddenId}": {
+      "schema": "HiddenProject",
+      "description": "Per-user hidden project studio and GitHub repository preferences"
+    },
+    "/portfolioSettings/{settingId}": {
+      "schema": "PortfolioVisibility",
+      "description": "Server-only published portfolio visibility configuration managed via Admin SDK"
     }
   }
 }

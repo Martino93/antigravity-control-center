@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": false,
   "type": "module",
-  "description": "Multi-machine project, repository, Windows LAN node, and Synology NAS command center with Google Antigravity operational playbooks.",
+  "description": "Interactive Data Science Demo Studio and First-Principles Mathematical Learning Lab connecting GitHub projects, CS235 Google Colab notebooks, and mohamedmartino.com.",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

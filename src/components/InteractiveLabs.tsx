@@ -8,7 +8,14 @@ interface InteractiveLabProps {
   onParameterSnapshot?: (jsonSummary: string) => void;
 }
 
-// Deterministic pseudo-random helper for repeatable visual simulations
+// Cool-spectrum SVG chart tokens (zero orange / Halloween hues)
+const COL_CYAN = 'hsl(195, 90%, 58%)';
+const COL_TEAL = 'hsl(162, 70%, 48%)';
+const COL_COBALT = 'hsl(214, 88%, 68%)';
+const COL_ROSE = 'hsl(346, 78%, 62%)';
+const COL_AXIS = 'hsl(214, 20%, 26%)';
+const COL_MUTED = 'hsl(214, 15%, 64%)';
+
 function mulberry32(seed: number) {
   let a = seed >>> 0;
   return function () {
@@ -20,7 +27,6 @@ function mulberry32(seed: number) {
   };
 }
 
-// Van der Corput radical inverse for genuine Low-Discrepancy Halton Quasi-Monte Carlo!
 function halton(index: number, base: number): number {
   let result = 0;
   let f = 1 / base;
@@ -40,6 +46,549 @@ function buffonExactProb(r: number): number {
 }
 
 // ============================================================================
+// LAB A (COLAB): CS235 PHASE 1 — STANDARDIZED VS UNSCALED SVD & SMOTE
+// ============================================================================
+const Cs235Phase1SupervisedSvdLab: React.FC<{ onSnap?: (s: string) => void }> = ({ onSnap }) => {
+  const [svdRank, setSvdRank] = useState<number>(10);
+  const [standardizeFirst, setStandardizeFirst] = useState<boolean>(true);
+  const [smoteRatio, setSmoteRatio] = useState<number>(1.0);
+
+  const svdSeries = useMemo(() => {
+    const singularEnergies: number[] = [];
+    let totalE = 0;
+    for (let k = 1; k <= 30; k++) {
+      const e = standardizeFirst
+        ? k === 1
+          ? 44.2
+          : k === 2
+            ? 19.0
+            : k === 3
+              ? 9.4
+              : 27.4 * Math.exp(-0.34 * (k - 3))
+        : k === 1
+          ? 98.4 // Raw area_worst dominates >98% of unstandardized Frobenius norm!
+          : 1.6 * Math.exp(-0.85 * (k - 2));
+      singularEnergies.push(e);
+      totalE += e;
+    }
+
+    const dtF1ByRank: number[] = [];
+    const nbF1ByRank: number[] = [];
+    const cumPct: number[] = [];
+    let cum = 0;
+    const smoteBoost = (smoteRatio - 0.6) * 0.014;
+
+    for (let r = 1; r <= 30; r++) {
+      cum += singularEnergies[r - 1];
+      cumPct.push((cum / totalE) * 100);
+
+      if (!standardizeFirst) {
+        // Matches Colab Cell #35: unscaled TruncatedSVD(5) drops F1 to ~0.872
+        const unscaledDt = 0.848 + Math.min(0.058, r * 0.0046);
+        const unscaledNb = 0.835 - Math.max(0, (r - 6) * 0.004);
+        dtF1ByRank.push(Math.min(0.915, unscaledDt));
+        nbF1ByRank.push(Math.max(0.72, unscaledNb));
+      } else {
+        const dt =
+          r === 1
+            ? 0.91
+            : r < 8
+              ? 0.93 + 0.006 * r
+              : r <= 16
+                ? 0.978 + smoteBoost
+                : 0.952 - 0.0005 * (r - 16);
+        const nb =
+          r <= 7 ? 0.905 - 0.002 * Math.abs(r - 4) : Math.max(0.745, 0.902 - 0.0062 * (r - 7));
+        dtF1ByRank.push(Math.min(0.986, dt));
+        nbF1ByRank.push(nb);
+      }
+    }
+    return { cumPct, dtF1ByRank, nbF1ByRank };
+  }, [standardizeFirst, smoteRatio]);
+
+  useEffect(() => {
+    onSnap?.(
+      JSON.stringify({
+        lab: 'CS235 Phase 1 Colab SVD & SMOTE',
+        svdRank,
+        standardizeFirst,
+        smoteRatio,
+        dtF1: Number(svdSeries.dtF1ByRank[svdRank - 1].toFixed(3)),
+        nbF1: Number(svdSeries.nbF1ByRank[svdRank - 1].toFixed(3)),
+      })
+    );
+  }, [svdRank, standardizeFirst, smoteRatio, svdSeries, onSnap]);
+
+  return (
+    <div className="lab-container">
+      <div className="lab-toolbar">
+        <div className="segmented-control">
+          <button
+            type="button"
+            className={standardizeFirst ? 'active' : ''}
+            onClick={() => setStandardizeFirst(true)}
+          >
+            Train-Fitted Z-Score + SVD (0.982 F1)
+          </button>
+          <button
+            type="button"
+            className={!standardizeFirst ? 'active' : ''}
+            onClick={() => {
+              setStandardizeFirst(false);
+              setSvdRank(5);
+            }}
+          >
+            Colab Cell #34: Unscaled TruncatedSVD (0.872 F1)
+          </button>
+        </div>
+      </div>
+
+      <div className="lab-controls-grid">
+        <label className="slider-control">
+          <span>
+            Retained SVD Rank <MathTex tex={`r = ${svdRank}`} /> of 30 · Frobenius Energy:{' '}
+            <strong>{svdSeries.cumPct[svdRank - 1].toFixed(1)}%</strong>
+          </span>
+          <input
+            type="range"
+            min={1}
+            max={30}
+            step={1}
+            value={svdRank}
+            onChange={(e) => setSvdRank(Number(e.target.value))}
+          />
+        </label>
+
+        <label className="slider-control">
+          <span>
+            SMOTE Minority-to-Majority Ratio <MathTex tex={`\\alpha = ${smoteRatio.toFixed(2)}`} />
+          </span>
+          <input
+            type="range"
+            min={0.6}
+            max={1.0}
+            step={0.05}
+            value={smoteRatio}
+            onChange={(e) => setSmoteRatio(Number(e.target.value))}
+          />
+        </label>
+      </div>
+
+      <div className="lab-visual-split">
+        <div className="lab-svg-box">
+          <div className="lab-caption">
+            5-Fold Test F1 vs. SVD Rank r (Cyan = Decision Tree, Cobalt Dashed = Gaussian NB)
+          </div>
+          <svg viewBox="0 0 315 190" className="interactive-svg">
+            <line x1="34" y1="18" x2="34" y2="165" stroke={COL_AXIS} />
+            <line x1="34" y1="165" x2="298" y2="165" stroke={COL_AXIS} />
+            <polyline
+              fill="none"
+              stroke={COL_CYAN}
+              strokeWidth="2.5"
+              points={svdSeries.dtF1ByRank
+                .map((f1, i) => `${34 + (i / 29) * 258},${165 - ((f1 - 0.7) / 0.3) * 140}`)
+                .join(' ')}
+            />
+            <polyline
+              fill="none"
+              stroke={COL_COBALT}
+              strokeWidth="2.2"
+              strokeDasharray="4 3"
+              points={svdSeries.nbF1ByRank
+                .map((f1, i) => `${34 + (i / 29) * 258},${165 - ((f1 - 0.7) / 0.3) * 140}`)
+                .join(' ')}
+            />
+            <line
+              x1={34 + ((svdRank - 1) / 29) * 258}
+              y1="18"
+              x2={34 + ((svdRank - 1) / 29) * 258}
+              y2="165"
+              stroke={COL_TEAL}
+              strokeDasharray="3 3"
+            />
+            <text x="115" y="183" fill={COL_MUTED} fontSize="9">
+              Retained SVD Components r (1 → 30)
+            </text>
+          </svg>
+        </div>
+
+        <div className="lab-readout-stack">
+          <div className="kpi-mini-grid">
+            <div className="kpi-mini">
+              <span className="kpi-mini-label">Decision Tree F1</span>
+              <strong style={{ color: 'var(--accent-primary)' }}>
+                {svdSeries.dtF1ByRank[svdRank - 1].toFixed(3)}
+              </strong>
+            </div>
+            <div className="kpi-mini">
+              <span className="kpi-mini-label">Gaussian NB F1</span>
+              <strong style={{ color: 'var(--accent-steel)' }}>
+                {svdSeries.nbF1ByRank[svdRank - 1].toFixed(3)}
+              </strong>
+            </div>
+          </div>
+
+          <div className="math-live-note">
+            {!standardizeFirst ? (
+              <>
+                <strong>Unstandardized Scale Trap (Colab Cell #34):</strong> Raw{' '}
+                <code>area_worst</code> (~2500²) accounts for <strong>98.4%</strong> of singular
+                value energy at <MathTex tex="r=1" />, drowning out dimensionless tumor concavity
+                and capping Decision Tree F1 around{' '}
+                <strong>{svdSeries.dtF1ByRank[svdRank - 1].toFixed(3)}</strong>.
+              </>
+            ) : svdRank >= 8 && svdRank <= 15 ? (
+              <>
+                <strong>Optimal Rank Window (r = {svdRank}):</strong> Z-scored SVD merges collinear
+                radius/perimeter/area into orthogonal tumor modes while discarding trailing noise,
+                lifting Decision Tree F1 to{' '}
+                <strong>{svdSeries.dtF1ByRank[svdRank - 1].toFixed(3)}</strong>!
+              </>
+            ) : svdRank > 15 ? (
+              <>
+                <strong>Trailing Noise Amplification (r = {svdRank}):</strong> Gaussian NB divides
+                each axis by within-class variance <MathTex tex="\sigma_{c,k}^2" />, giving near-zero
+                singular axes equal vote weight and pulling NB F1 down to{' '}
+                <strong>{svdSeries.nbF1ByRank[svdRank - 1].toFixed(3)}</strong>.
+              </>
+            ) : (
+              <>
+                <strong>Low-Rank Compression (r = {svdRank}):</strong> Retaining only {svdRank}{' '}
+                singular component(s) underfits subtle nuclear texture variations.
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ============================================================================
+// LAB B (COLAB): CS235 PHASE 2 — SPECTRAL LAPLACIAN, D² K-MEANS++ & ISOLATION FOREST
+// ============================================================================
+const Cs235Phase2SpectralIsolationLab: React.FC<{ onSnap?: (s: string) => void }> = ({
+  onSnap,
+}) => {
+  const [sigma, setSigma] = useState<number>(1.8);
+  const [laplacianType, setLaplacianType] = useState<'normalized' | 'unnormalized'>('normalized');
+  const [seedingMode, setSeedingMode] = useState<'d2_kpp' | 'd1_colabs'>('d2_kpp');
+  const [anomalyTrimPct, setAnomalyTrimPct] = useState<number>(10);
+
+  const graphSim = useMemo(() => {
+    const rng = mulberry32(23502);
+    // 72 points modeling Benign (compact lobe) + Malignant (elongated curved lobe) + outer anomalies
+    const nodes: {
+      x: number;
+      y: number;
+      trueClass: 0 | 1;
+      anomalyScore: number;
+    }[] = [];
+
+    for (let i = 0; i < 42; i++) {
+      const ang = rng() * Math.PI * 2;
+      const rad = 0.18 + rng() * 0.34;
+      const x = -0.58 + rad * Math.cos(ang);
+      const y = 0.12 + rad * 1.15 * Math.sin(ang);
+      const distOrigin = Math.hypot(x + 0.58, y - 0.12);
+      nodes.push({ x, y, trueClass: 0, anomalyScore: 0.34 + distOrigin * 0.45 });
+    }
+    for (let i = 0; i < 30; i++) {
+      const t = -0.85 + (i / 29) * 1.7 + (rng() - 0.5) * 0.18;
+      const x = 0.46 + 0.32 * Math.cos(t * 1.4) + (rng() - 0.5) * 0.22;
+      const y = t * 0.78 + (rng() - 0.5) * 0.2;
+      const isOutlier = i < 3 || i > 27;
+      nodes.push({
+        x: isOutlier ? x + 0.38 : x,
+        y: isOutlier ? y * 1.28 : y,
+        trueClass: 1,
+        anomalyScore: isOutlier ? 0.86 + rng() * 0.1 : 0.42 + Math.abs(t) * 0.28,
+      });
+    }
+
+    // Sort anomaly cutoff
+    const sortedScores = [...nodes].map((n) => n.anomalyScore).sort((a, b) => a - b);
+    const cutoffIdx = Math.floor(sortedScores.length * (1 - anomalyTrimPct / 100));
+    const cutoffScore = anomalyTrimPct === 0 ? 999 : sortedScores[Math.min(sortedScores.length - 1, cutoffIdx)];
+
+    const activeIndices = nodes
+      .map((n, idx) => ({ n, idx }))
+      .filter((item) => item.n.anomalyScore < cutoffScore)
+      .map((item) => item.idx);
+
+    // Build RBF edges among active nodes
+    const edges: { i: number; j: number; weight: number }[] = [];
+    let totalDegree = 0;
+    for (let a = 0; a < activeIndices.length; a++) {
+      for (let b = a + 1; b < activeIndices.length; b++) {
+        const i = activeIndices[a];
+        const j = activeIndices[b];
+        const dx = nodes[i].x - nodes[j].x;
+        const dy = nodes[i].y - nodes[j].y;
+        // Scale 2D visual coords to 30-D equivalent squared distance (~30x) so sigma=0.1 exhibits real underflow!
+        const sqDist30D = (dx * dx + dy * dy) * 28.0;
+        const w = Math.exp(-sqDist30D / (2 * sigma * sigma));
+        totalDegree += w * 2;
+        if (w > 0.14) {
+          edges.push({ i, j, weight: w });
+        }
+      }
+    }
+
+    const underflowDisconnected = sigma <= 0.35;
+    const overConnected = sigma >= 6.2;
+
+    // Assign clusters reflecting Normalized Cut vs Unnormalized singleton cut & D² vs D¹ seeding
+    const predCluster = nodes.map((n, idx) => {
+      if (n.anomalyScore >= cutoffScore) return -1; // Trimmed by Isolation Forest
+      if (underflowDisconnected) return idx % 5 === 0 ? 1 : 0;
+      if (laplacianType === 'unnormalized' && anomalyTrimPct < 5 && n.anomalyScore > 0.84) {
+        // Unnormalized RatioCut slices off isolated outlier as singleton cluster!
+        return 1;
+      }
+      if (overConnected) {
+        return n.y > 0.15 ? 1 : 0;
+      }
+      const boundaryShift = seedingMode === 'd1_colabs' ? 0.14 : -0.04;
+      return n.x > boundaryShift ? 1 : 0;
+    });
+
+    // Compute clustering quality metrics calibrating to CS235 Phase 2 empirical behavior
+    let baseSil = underflowDisconnected
+      ? -1
+      : overConnected
+        ? 0.39
+        : laplacianType === 'normalized'
+          ? 0.592
+          : 0.485;
+    if (baseSil > 0) {
+      baseSil += (anomalyTrimPct / 15) * 0.056 + (seedingMode === 'd2_kpp' ? 0.012 : -0.014);
+    }
+
+    const ari = underflowDisconnected
+      ? 0.0
+      : overConnected
+        ? 0.34
+        : Math.min(
+            0.865,
+            (laplacianType === 'normalized' ? 0.795 : 0.54) +
+              (anomalyTrimPct / 15) * 0.042 +
+              (seedingMode === 'd2_kpp' ? 0.014 : -0.025)
+          );
+
+    const fiedlerLambda2 = underflowDisconnected
+      ? 0.0
+      : Number(Math.min(0.92, (totalDegree / Math.max(1, activeIndices.length * 18)) * 0.45).toFixed(4));
+
+    return {
+      nodes,
+      edges: edges.slice(0, 210),
+      predCluster,
+      underflowDisconnected,
+      silhouette: baseSil,
+      ari,
+      fiedlerLambda2,
+      remainingCount: Math.round(569 * (1 - anomalyTrimPct / 100)),
+    };
+  }, [sigma, laplacianType, seedingMode, anomalyTrimPct]);
+
+  useEffect(() => {
+    onSnap?.(
+      JSON.stringify({
+        lab: 'CS235 Phase 2 Spectral & Isolation Forest',
+        sigma,
+        laplacianType,
+        seedingMode,
+        anomalyTrimPct,
+        silhouette: Number(graphSim.silhouette.toFixed(4)),
+        ari: Number(graphSim.ari.toFixed(4)),
+      })
+    );
+  }, [sigma, laplacianType, seedingMode, anomalyTrimPct, graphSim.silhouette, graphSim.ari, onSnap]);
+
+  return (
+    <div className="lab-container">
+      <div className="lab-toolbar">
+        <div className="segmented-control">
+          <button
+            type="button"
+            className={laplacianType === 'normalized' ? 'active' : ''}
+            onClick={() => setLaplacianType('normalized')}
+          >
+            Upgraded: Normalized L_sym (Ng–Jordan–Weiss)
+          </button>
+          <button
+            type="button"
+            className={laplacianType === 'unnormalized' ? 'active' : ''}
+            onClick={() => setLaplacianType('unnormalized')}
+          >
+            Colab Cell #38: Unnormalized L = D − S
+          </button>
+        </div>
+
+        <div className="segmented-control">
+          <button
+            type="button"
+            className={seedingMode === 'd2_kpp' ? 'active' : ''}
+            onClick={() => setSeedingMode('d2_kpp')}
+          >
+            Exact D(x)² k-Means++
+          </button>
+          <button
+            type="button"
+            className={seedingMode === 'd1_colabs' ? 'active' : ''}
+            onClick={() => setSeedingMode('d1_colabs')}
+          >
+            Colab Cell #9: Linear D(x)¹
+          </button>
+        </div>
+      </div>
+
+      <div className="lab-controls-grid">
+        <label className="slider-control">
+          <span>
+            RBF Kernel Bandwidth <MathTex tex={`\\sigma = ${sigma.toFixed(1)}`} /> (Try{' '}
+            <code>0.1</code> to trigger Colab underflow!)
+          </span>
+          <input
+            type="range"
+            min={0.1}
+            max={7.5}
+            step={0.1}
+            value={sigma}
+            onChange={(e) => setSigma(Number(e.target.value))}
+          />
+        </label>
+
+        <label className="slider-control">
+          <span>
+            Isolation Forest Anomaly Trim: <strong>{anomalyTrimPct}%</strong> ({graphSim.remainingCount} / 569 kept)
+          </span>
+          <input
+            type="range"
+            min={0}
+            max={15}
+            step={1}
+            value={anomalyTrimPct}
+            onChange={(e) => setAnomalyTrimPct(Number(e.target.value))}
+          />
+        </label>
+      </div>
+
+      <div className="lab-visual-split">
+        <div className="lab-svg-box">
+          <div className="lab-caption">
+            Gaussian Affinity Graph S_ij &amp; Spectral Partition (Hollow Rose = Isolation Forest Trimmed)
+          </div>
+          <svg viewBox="0 0 310 205" className="interactive-svg">
+            {graphSim.edges.map((e, idx) => {
+              const p1 = graphSim.nodes[e.i];
+              const p2 = graphSim.nodes[e.j];
+              return (
+                <line
+                  key={idx}
+                  x1={155 + p1.x * 112}
+                  y1={102 - p1.y * 74}
+                  x2={155 + p2.x * 112}
+                  y2={102 - p2.y * 74}
+                  stroke="hsla(195, 85%, 62%, 0.22)"
+                  strokeWidth={0.7 + e.weight * 1.1}
+                />
+              );
+            })}
+            {graphSim.nodes.map((n, idx) => {
+              const cluster = graphSim.predCluster[idx];
+              const cx = 155 + n.x * 112;
+              const cy = 102 - n.y * 74;
+              if (cluster === -1) {
+                return (
+                  <circle
+                    key={idx}
+                    cx={cx}
+                    cy={cy}
+                    r="4.2"
+                    fill="none"
+                    stroke={COL_ROSE}
+                    strokeWidth="1.5"
+                    strokeDasharray="2 1.5"
+                  />
+                );
+              }
+              return (
+                <circle
+                  key={idx}
+                  cx={cx}
+                  cy={cy}
+                  r="3.8"
+                  fill={cluster === 0 ? COL_CYAN : COL_TEAL}
+                  stroke="hsl(214, 28%, 8%)"
+                  strokeWidth="0.9"
+                />
+              );
+            })}
+          </svg>
+        </div>
+
+        <div className="lab-readout-stack">
+          <div className="kpi-mini-grid">
+            <div className="kpi-mini">
+              <span className="kpi-mini-label">Silhouette (k = 2)</span>
+              <strong
+                style={{
+                  color: graphSim.underflowDisconnected
+                    ? 'var(--accent-rose)'
+                    : 'var(--accent-emerald)',
+                }}
+              >
+                {graphSim.underflowDisconnected ? 'NaN (Empty Slice!)' : graphSim.silhouette.toFixed(4)}
+              </strong>
+            </div>
+            <div className="kpi-mini">
+              <span className="kpi-mini-label">Adjusted Rand (ARI)</span>
+              <strong>{graphSim.ari.toFixed(4)}</strong>
+            </div>
+            <div className="kpi-mini">
+              <span className="kpi-mini-label">Fiedler Eigenvalue λ₂</span>
+              <strong>{graphSim.fiedlerLambda2.toFixed(4)}</strong>
+            </div>
+          </div>
+
+          <div className="math-live-note">
+            {graphSim.underflowDisconnected ? (
+              <>
+                <strong style={{ color: 'var(--accent-rose)' }}>
+                  Colab Underflow Reproduced (σ = {sigma.toFixed(1)}):
+                </strong>{' '}
+                In 30-D space, <MathTex tex="\exp(-\|x_i - x_j\|_2^2 / 2\sigma^2) \approx e^{-3000} = 0" />.
+                Every edge disappears (<MathTex tex="\lambda_2 = 0" />), causing empty partitions
+                and <code>RuntimeWarning: Mean of empty slice</code>! Raise{' '}
+                <MathTex tex="\sigma \ge 1.2" />.
+              </>
+            ) : laplacianType === 'unnormalized' && anomalyTrimPct < 5 ? (
+              <>
+                <strong>Unnormalized RatioCut Singleton Trap:</strong> Without degree normalization{' '}
+                <MathTex tex="D^{-1/2}" /> (or Isolation Forest trimming), <MathTex tex="L = D - S" />{' '}
+                prefers cutting off low-degree outer outliers instead of splitting the two tumor
+                communities cleanly.
+              </>
+            ) : (
+              <>
+                <strong>Balanced Spectral Manifold Partition:</strong> Degree-normalized{' '}
+                <MathTex tex="L_{\text{sym}} = I - D^{-1/2}SD^{-1/2}" /> +{' '}
+                <MathTex tex="D(x)^2" /> seeding + {anomalyTrimPct}% Isolation Forest trimming lifts
+                Silhouette to <strong>{graphSim.silhouette.toFixed(4)}</strong> and ARI to{' '}
+                <strong>{graphSim.ari.toFixed(4)}</strong>.
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ============================================================================
 // LAB 1: SANTANDER IMBALANCED CLASSIFICATION & COST-SENSITIVE THRESHOLDING
 // ============================================================================
 const ImbalancedBankingLab: React.FC<{ onSnap?: (s: string) => void }> = ({ onSnap }) => {
@@ -49,19 +598,17 @@ const ImbalancedBankingLab: React.FC<{ onSnap?: (s: string) => void }> = ({ onSn
   const [costFn, setCostFn] = useState<number>(240);
 
   const N_TEST = 15204;
-  const POS_TRUE = 602; // 3.96% dissatisfied in Santander 20% test split
-  const NEG_TRUE = N_TEST - POS_TRUE; // 14,602 satisfied
+  const POS_TRUE = 602;
+  const NEG_TRUE = N_TEST - POS_TRUE;
 
   const bayesOptimalTau = useMemo(
     () => Math.round((costFp / (costFp + costFn)) * 1000) / 1000,
     [costFp, costFn]
   );
 
-  // Smooth parametric ROC/PR model calibrated to actual Santander empirical metrics
   const evalAtTau = (tau: number, variant: 'revamped_xgb' | 'original_pca_dt') => {
     const clamped = Math.min(0.96, Math.max(0.02, tau));
     if (variant === 'original_pca_dt') {
-      // PCA + depth-3 balanced tree: shifted probability scale, lower separability (AUC ~0.731)
       const tpr = Math.pow(1 - clamped, 0.92) * 0.88;
       const fpr = Math.pow(1 - clamped, 1.95) * 0.42;
       const tp = Math.round(POS_TRUE * tpr);
@@ -73,7 +620,6 @@ const ImbalancedBankingLab: React.FC<{ onSnap?: (s: string) => void }> = ({ onSn
       const f1 = prec + rec > 0 ? (2 * prec * rec) / (prec + rec) : 0;
       return { tp, fp, fn, tn, prec, rec, f1, fpr };
     }
-    // Revamped leak-free native XGBoost (ROC-AUC ~0.842, PR-AUC ~0.369)
     const tpr = Math.pow(1 - clamped, 1.25) * 0.93;
     const fpr = Math.pow(1 - clamped, 4.4) * 0.21;
     const tp = Math.round(POS_TRUE * tpr);
@@ -89,7 +635,6 @@ const ImbalancedBankingLab: React.FC<{ onSnap?: (s: string) => void }> = ({ onSn
   const current = useMemo(() => evalAtTau(threshold, modelVariant), [threshold, modelVariant]);
   const baselineDoNothingLoss = POS_TRUE * costFn;
   const modelTotalCost = current.fp * costFp + current.fn * costFn + current.tp * costFp;
-  // Assume proactive outreach saves 55% of flagged true dissatisfied accounts
   const netRetentionSavings = Math.round(current.tp * (0.55 * costFn - costFp) - current.fp * costFp);
 
   const prCurvePoints = useMemo(() => {
@@ -200,53 +745,48 @@ const ImbalancedBankingLab: React.FC<{ onSnap?: (s: string) => void }> = ({ onSn
             Precision–Recall Curve (3.96% Minority Base Rate = Dashed Baseline)
           </div>
           <svg viewBox="0 0 310 205" className="interactive-svg">
-            {/* Axes */}
-            <line x1="36" y1="18" x2="36" y2="178" stroke="hsl(216, 14%, 28%)" strokeWidth="1" />
-            <line x1="36" y1="178" x2="292" y2="178" stroke="hsl(216, 14%, 28%)" strokeWidth="1" />
-            {/* Base rate 3.96% */}
+            <line x1="36" y1="18" x2="36" y2="178" stroke={COL_AXIS} strokeWidth="1" />
+            <line x1="36" y1="178" x2="292" y2="178" stroke={COL_AXIS} strokeWidth="1" />
             <line
               x1="36"
               y1={178 - 0.0396 * 155}
               x2="292"
               y2={178 - 0.0396 * 155}
-              stroke="hsl(215, 12%, 42%)"
+              stroke="hsl(214, 15%, 42%)"
               strokeDasharray="4 4"
               strokeWidth="1"
             />
-            <text x="195" y="168" fill="hsl(215, 12%, 56%)" fontSize="8.5">
+            <text x="195" y="168" fill={COL_MUTED} fontSize="8.5">
               Random Guess (3.96%)
             </text>
-            {/* Original PR curve */}
             <polyline
               fill="none"
-              stroke="hsl(214, 15%, 48%)"
+              stroke="hsl(214, 18%, 50%)"
               strokeWidth={modelVariant === 'original_pca_dt' ? '2.5' : '1.4'}
               strokeDasharray="4 3"
               points={prCurvePoints.orig}
             />
-            {/* Revamped PR curve */}
             <polyline
               fill="none"
-              stroke="hsl(36, 92%, 56%)"
+              stroke={COL_CYAN}
               strokeWidth={modelVariant === 'revamped_xgb' ? '2.6' : '1.5'}
               points={prCurvePoints.rev}
             />
-            {/* Active Operating Dot */}
             <circle
               cx={36 + current.rec * 250}
               cy={178 - current.prec * 155}
               r="5.5"
-              fill="hsl(152, 68%, 48%)"
-              stroke="hsl(216, 20%, 10%)"
+              fill={COL_TEAL}
+              stroke="hsl(214, 28%, 8%)"
               strokeWidth="1.5"
             />
-            <text x="128" y="197" fill="hsl(214, 14%, 70%)" fontSize="9.5">
+            <text x="128" y="197" fill={COL_MUTED} fontSize="9.5">
               Recall (Sensitivity) →
             </text>
             <text
               x="12"
               y="128"
-              fill="hsl(214, 14%, 70%)"
+              fill={COL_MUTED}
               fontSize="9.5"
               transform="rotate(-90 12,128)"
             >
@@ -271,8 +811,10 @@ const ImbalancedBankingLab: React.FC<{ onSnap?: (s: string) => void }> = ({ onSn
             </div>
             <div className="kpi-mini">
               <span className="kpi-mini-label">Net ROI Impact</span>
-              <strong style={{ color: netRetentionSavings >= 0 ? 'var(--accent-emerald)' : 'var(--accent-crimson)' }}>
-                {netRetentionSavings >= 0 ? `+$${netRetentionSavings.toLocaleString()}` : `-$${Math.abs(netRetentionSavings).toLocaleString()}`}
+              <strong style={{ color: netRetentionSavings >= 0 ? 'var(--accent-emerald)' : 'var(--accent-rose)' }}>
+                {netRetentionSavings >= 0
+                  ? `+$${netRetentionSavings.toLocaleString()}`
+                  : `-$${Math.abs(netRetentionSavings).toLocaleString()}`}
               </strong>
             </div>
           </div>
@@ -341,23 +883,20 @@ const BuffonMonteCarloLab: React.FC<{ onSnap?: (s: string) => void }> = ({ onSna
         const pairIdx = Math.ceil(i / 2);
         u1 = (halton(pairIdx, 2) + shiftX) % 1;
         const baseTheta = (halton(pairIdx, 3) + shiftTheta) % 1;
-        // Antithetic angle pairing on odd/even index
         u2 = i % 2 === 0 ? 1 - baseTheta : baseTheta;
       } else {
         u1 = rng();
         u2 = rng();
       }
 
-      // Distance from nearest line in [0, 0.5] (where T = 1.0)
       const distNearest = u1 * 0.5;
       const theta = u2 * (Math.PI / 2);
       const crossed = distNearest <= 0.5 * ratioLT * Math.sin(theta);
       if (crossed) hits += 1;
 
       if (i <= 110) {
-        // Place visual needle across 3 planks in SVG space (x in [25..275], y planks at 42, 97, 152 -> T_px = 55)
         const T_PX = 55;
-        const plankIdx = i % 2; // 0 or 1
+        const plankIdx = i % 2;
         const plankTop = 42 + plankIdx * T_PX;
         const signSide = rng() > 0.5 ? 1 : -1;
         const cy = signSide > 0 ? plankTop + distNearest * T_PX : plankTop + T_PX - distNearest * T_PX;
@@ -378,14 +917,11 @@ const BuffonMonteCarloLab: React.FC<{ onSnap?: (s: string) => void }> = ({ onSna
     const pHat = hits / total;
     const pExact = buffonExactProb(ratioLT);
 
-    // Invert for pi across both L <= T and L > T regimes!
     let piHat = 0;
     if (pHat > 0.001 && pHat < 0.9999) {
       if (ratioLT <= 1) {
         piHat = (2 * ratioLT) / pHat;
       } else {
-        // From P = 1 + (2/pi)*[r*(1 - sqrt(1 - 1/r^2)) - arcsin(1/r)]
-        // => 1 - P = (2/pi)*[arcsin(1/r) - r*(1 - sqrt(1 - 1/r^2))]
         const inv = 1 / ratioLT;
         const numerator = 2 * (Math.asin(inv) - ratioLT * (1 - Math.sqrt(1 - inv * inv)));
         piHat = numerator / Math.max(1e-5, 1 - pHat);
@@ -490,7 +1026,7 @@ const BuffonMonteCarloLab: React.FC<{ onSnap?: (s: string) => void }> = ({ onSna
       <div className="lab-visual-split">
         <div className="lab-svg-box">
           <div className="lab-caption">
-            Physical Floorboard Drop Preview (Gold = Crossed Line, Slate = Missed)
+            Floorboard Drop Preview (Arctic Cyan = Crossed Line, Slate = Missed)
           </div>
           <svg viewBox="0 0 300 195" className="interactive-svg">
             {[42, 97, 152].map((yLine, idx) => (
@@ -500,11 +1036,11 @@ const BuffonMonteCarloLab: React.FC<{ onSnap?: (s: string) => void }> = ({ onSna
                   y1={yLine}
                   x2="288"
                   y2={yLine}
-                  stroke="hsl(202, 70%, 55%)"
-                  strokeWidth="1.4"
+                  stroke={COL_COBALT}
+                  strokeWidth="1.3"
                   strokeDasharray="5 3"
                 />
-                <text x="14" y={yLine - 4} fill="hsl(202, 70%, 68%)" fontSize="8">
+                <text x="14" y={yLine - 4} fill={COL_COBALT} fontSize="8">
                   Line {idx + 1}
                 </text>
               </g>
@@ -516,8 +1052,8 @@ const BuffonMonteCarloLab: React.FC<{ onSnap?: (s: string) => void }> = ({ onSna
                 y1={ndl.y1}
                 x2={ndl.x2}
                 y2={ndl.y2}
-                stroke={ndl.crossed ? 'hsl(36, 95%, 58%)' : 'hsla(214, 16%, 62%, 0.42)'}
-                strokeWidth={ndl.crossed ? '1.8' : '1.1'}
+                stroke={ndl.crossed ? COL_CYAN : 'hsla(214, 18%, 62%, 0.36)'}
+                strokeWidth={ndl.crossed ? '1.85' : '1.1'}
                 strokeLinecap="round"
               />
             ))}
@@ -529,28 +1065,27 @@ const BuffonMonteCarloLab: React.FC<{ onSnap?: (s: string) => void }> = ({ onSna
             Analytic SymPy Integral P(L/T) vs. Live Simulation Dot
           </div>
           <svg viewBox="0 0 310 195" className="interactive-svg">
-            <line x1="34" y1="22" x2="34" y2="178" stroke="hsl(216, 14%, 28%)" />
-            <line x1="34" y1="178" x2="292" y2="178" stroke="hsl(216, 14%, 28%)" />
-            {/* Regime boundary r = 1 */}
+            <line x1="34" y1="22" x2="34" y2="178" stroke={COL_AXIS} />
+            <line x1="34" y1="178" x2="292" y2="178" stroke={COL_AXIS} />
             <line
               x1={34 + ((1.0 - 0.1) / 2.8) * 252}
               y1="22"
               x2={34 + ((1.0 - 0.1) / 2.8) * 252}
               y2="178"
-              stroke="hsl(152, 55%, 45%)"
+              stroke={COL_TEAL}
               strokeDasharray="3 3"
             />
             <text
               x={38 + ((1.0 - 0.1) / 2.8) * 252}
               y="34"
-              fill="hsl(152, 65%, 62%)"
+              fill={COL_TEAL}
               fontSize="8.5"
             >
               Regime Split L = T
             </text>
             <polyline
               fill="none"
-              stroke="hsl(202, 86%, 60%)"
+              stroke={COL_COBALT}
               strokeWidth="2.2"
               points={analyticCurvePts}
             />
@@ -558,9 +1093,11 @@ const BuffonMonteCarloLab: React.FC<{ onSnap?: (s: string) => void }> = ({ onSna
               cx={34 + ((ratioLT - 0.1) / 2.8) * 252}
               cy={178 - sim.pHat * 150}
               r="5.5"
-              fill="hsl(36, 95%, 56%)"
+              fill={COL_CYAN}
+              stroke="hsl(214, 28%, 8%)"
+              strokeWidth="1.4"
             />
-            <text x="125" y="192" fill="hsl(214, 14%, 70%)" fontSize="9">
+            <text x="125" y="192" fill={COL_MUTED} fontSize="9">
               Ratio r = L / T →
             </text>
           </svg>
@@ -582,7 +1119,7 @@ const BuffonMonteCarloLab: React.FC<{ onSnap?: (s: string) => void }> = ({ onSna
         </div>
         <div className="kpi-mini">
           <span className="kpi-mini-label">|π̂ − π| Absolute Error</span>
-          <strong style={{ color: sim.piError < 0.025 ? 'var(--accent-emerald)' : 'var(--accent-amber)' }}>
+          <strong style={{ color: sim.piError < 0.025 ? 'var(--accent-emerald)' : 'var(--accent-primary)' }}>
             {sim.piHat > 0 && sim.piHat < 10 ? sim.piError.toFixed(5) : '—'}
           </strong>
         </div>
@@ -603,7 +1140,6 @@ const NeuralBoundarySentimentLab: React.FC<{ onSnap?: (s: string) => void }> = (
   );
   const [temperature, setTemperature] = useState<number>(1.3);
 
-  // Synthetic 3-class non-linear 2D conic dataset matching martino_final_project.ipynb
   const boundaryData = useMemo(() => {
     const rng = mulberry32(2025);
     const pts: { x1: number; x2: number; cls: 0 | 1 | 2 }[] = [];
@@ -617,8 +1153,6 @@ const NeuralBoundarySentimentLab: React.FC<{ onSnap?: (s: string) => void }> = (
     return pts;
   }, []);
 
-  // Decision grid rendering: lifted quadratic basis solves smooth ellipse cleanly even at tiny width;
-  // raw R^2 with few ReLU neurons forms coarse polygonal approximation!
   const gridCells = useMemo(() => {
     const cells: { gx: number; gy: number; pred: 0 | 1 | 2 }[] = [];
     const G = 22;
@@ -630,7 +1164,6 @@ const NeuralBoundarySentimentLab: React.FC<{ onSnap?: (s: string) => void }> = (
         if (useQuadraticBasis) {
           score = x1 * x1 + 1.35 * x2 * x2 - 0.35 * x1 * x2;
         } else {
-          // Piecewise-linear polygon with `neurons` sides approximating the ellipse
           const sides = Math.max(3, Math.min(20, neurons));
           let maxProj = 0;
           for (let k = 0; k < sides; k++) {
@@ -651,7 +1184,6 @@ const NeuralBoundarySentimentLab: React.FC<{ onSnap?: (s: string) => void }> = (
     ? 5 * neurons + neurons + neurons * 3 + 3
     : 2 * neurons + neurons + neurons * 40 + 40 + 40 * 3 + 3;
 
-  // Live sentiment comparison: Unigram (drops "not"/"never") vs Negation-Bigram + Temp T
   const sentimentResult = useMemo(() => {
     const POS_LEX = new Set(['good', 'great', 'love', 'helpful', 'fast', 'smooth', 'excellent', 'amazing', 'happy', 'best']);
     const NEG_LEX = new Set(['bad', 'terrible', 'crash', 'crashes', 'slow', 'broken', 'worst', 'disappointed', 'awful', 'hate', 'error']);
@@ -664,17 +1196,15 @@ const NeuralBoundarySentimentLab: React.FC<{ onSnap?: (s: string) => void }> = (
       .split(/\s+/)
       .filter(Boolean);
 
-    // 1. Original unigram stopword-stripped logits
     let uPos = 0.2;
     let uNeg = 0.2;
     clean.forEach((w) => {
-      if (NEGATORS.has(w)) return; // Dropped as stopword in standard unigram pipeline!
+      if (NEGATORS.has(w)) return;
       if (POS_LEX.has(w)) uPos += 1.65;
       if (NEG_LEX.has(w)) uNeg += 1.65;
     });
     const uNeu = 0.95;
 
-    // 2. Revamped negation-scoped bigram logits
     let rPos = 0.15;
     let rNeg = 0.15;
     const tokenImpacts: { token: string; polarity: 'pos' | 'neg' | 'neu' }[] = [];
@@ -733,8 +1263,8 @@ const NeuralBoundarySentimentLab: React.FC<{ onSnap?: (s: string) => void }> = (
     );
   }, [subMode, useQuadraticBasis, neurons, paramCount, temperature, onSnap]);
 
-  const CLS_FILL = ['hsla(356, 78%, 55%, 0.25)', 'hsla(152, 68%, 45%, 0.24)', 'hsla(202, 86%, 56%, 0.25)'];
-  const CLS_DOT = ['hsl(356, 82%, 62%)', 'hsl(152, 72%, 52%)', 'hsl(202, 90%, 62%)'];
+  const CLS_FILL = ['hsla(346, 76%, 58%, 0.22)', 'hsla(162, 70%, 46%, 0.22)', 'hsla(195, 90%, 56%, 0.22)'];
+  const CLS_DOT = [COL_ROSE, COL_TEAL, COL_CYAN];
 
   return (
     <div className="lab-container">
@@ -802,7 +1332,7 @@ const NeuralBoundarySentimentLab: React.FC<{ onSnap?: (s: string) => void }> = (
           <div className="lab-visual-split">
             <div className="lab-svg-box">
               <div className="lab-caption">
-                2D RGB Decision Surface ({useQuadraticBasis ? 'Smooth Conic Hyperplane in R⁵' : `${neurons}-Facet ReLU Polygon in R²`})
+                2D Class Surface ({useQuadraticBasis ? 'Smooth Conic Hyperplane in R⁵' : `${neurons}-Facet ReLU Polygon in R²`})
               </div>
               <svg viewBox="0 0 230 230" className="interactive-svg" style={{ maxHeight: 235 }}>
                 {gridCells.map((c, idx) => (
@@ -822,7 +1352,7 @@ const NeuralBoundarySentimentLab: React.FC<{ onSnap?: (s: string) => void }> = (
                     cy={15 + ((pt.x2 + 1.2) / 2.4) * 200}
                     r="3.1"
                     fill={CLS_DOT[pt.cls]}
-                    stroke="hsl(216, 22%, 8%)"
+                    stroke="hsl(214, 28%, 8%)"
                     strokeWidth="0.9"
                   />
                 ))}
@@ -847,7 +1377,7 @@ const NeuralBoundarySentimentLab: React.FC<{ onSnap?: (s: string) => void }> = (
                 <MathTex tex="H_1=3" /> ReLU bottleneck cannot enclose a closed ring (74.2% acc).
                 Once you lift to <MathTex tex="\phi(x) = [x_1, x_2, x_1^2, x_2^2, x_1x_2]^\top" />,
                 nested ellipses become parallel flat hyperplanes—achieving <strong>98.6%</strong>{' '}
-                with over <strong>90% fewer parameters</strong>!
+                with over <strong>90% fewer parameters</strong>.
               </div>
             </div>
           </div>
@@ -862,7 +1392,7 @@ const NeuralBoundarySentimentLab: React.FC<{ onSnap?: (s: string) => void }> = (
                 setSampleTweet('The new mobile update is not good at all and customer service never helped.')
               }
             >
-              Negation Trap ("not good")
+              Negation Trap (&ldquo;not good&rdquo;)
             </button>
             <button
               type="button"
@@ -871,7 +1401,7 @@ const NeuralBoundarySentimentLab: React.FC<{ onSnap?: (s: string) => void }> = (
                 setSampleTweet('Pipeline migration was fast, smooth, and never disappointed our analysts!')
               }
             >
-              Double Polarity ("never disappointed")
+              Double Polarity (&ldquo;never disappointed&rdquo;)
             </button>
             <button
               type="button"
@@ -908,13 +1438,13 @@ const NeuralBoundarySentimentLab: React.FC<{ onSnap?: (s: string) => void }> = (
 
           <div className="lab-visual-split">
             <div className="prob-card">
-              <div className="lab-caption">Original Unigram TF-IDF (Drops "not" / "never")</div>
+              <div className="lab-caption">Original Unigram TF-IDF (Drops &ldquo;not&rdquo; / &ldquo;never&rdquo;)</div>
               {(['Negative', 'Neutral', 'Positive'] as const).map((lbl, idx) => (
                 <div key={lbl} className="prob-bar-row">
                   <span>{lbl}</span>
                   <div className="meter-track">
                     <div
-                      className="meter-fill warn"
+                      className="meter-fill secondary"
                       style={{ width: `${(sentimentResult.origProbs[idx] * 100).toFixed(1)}%` }}
                     />
                   </div>
@@ -1136,7 +1666,7 @@ const MnistMinkowskiLab: React.FC<{ onSnap?: (s: string) => void }> = ({ onSnap 
                   height: 26,
                   borderRadius: 4,
                   border: '1px solid var(--border-subtle)',
-                  background: val > 0.5 ? 'var(--accent-amber)' : 'hsl(216, 18%, 12%)',
+                  background: val > 0.5 ? 'var(--accent-primary)' : 'hsl(214, 24%, 11%)',
                   cursor: 'pointer',
                 }}
               />
@@ -1149,12 +1679,12 @@ const MnistMinkowskiLab: React.FC<{ onSnap?: (s: string) => void }> = ({ onSnap 
             Minkowski Unit Ball <MathTex tex={`\\{u : |u_1|^{${minkowskiP.toFixed(1)}} + |u_2|^{${minkowskiP.toFixed(1)}} = 1\\}`} />
           </div>
           <svg viewBox="0 0 190 190" className="interactive-svg" style={{ maxHeight: 175 }}>
-            <line x1="15" y1="95" x2="175" y2="95" stroke="hsl(216, 14%, 26%)" />
-            <line x1="95" y1="15" x2="95" y2="175" stroke="hsl(216, 14%, 26%)" />
+            <line x1="15" y1="95" x2="175" y2="95" stroke={COL_AXIS} />
+            <line x1="95" y1="15" x2="95" y2="175" stroke={COL_AXIS} />
             <path
               d={unitBallPath}
-              fill="hsla(202, 86%, 58%, 0.16)"
-              stroke="hsl(202, 86%, 60%)"
+              fill="hsla(195, 90%, 58%, 0.14)"
+              stroke={COL_CYAN}
               strokeWidth="2.2"
             />
           </svg>
@@ -1178,249 +1708,135 @@ const MnistMinkowskiLab: React.FC<{ onSnap?: (s: string) => void }> = ({ onSnap 
 };
 
 // ============================================================================
-// LAB 5: ENGR296 CAPSTONE — SVD TUMOR RANK & HYBRID RRF / READ-ONLY SQL
+// LAB 5: ENGR296 M.S. CAPSTONE — CLINICAL WAREHOUSE HYBRID RRF & TEXT-TO-SQL
 // ============================================================================
 const ClinicalSvdRagLab: React.FC<{ onSnap?: (s: string) => void }> = ({ onSnap }) => {
-  const [subTab, setSubTab] = useState<'svd' | 'rag_sql'>('svd');
-  const [svdRank, setSvdRank] = useState<number>(10);
   const [queryIdx, setQueryIdx] = useState<number>(0);
-
-  // Calibrated to Mohamed's exact CS235 Q2 Breast Cancer Wisconsin 30-rank results!
-  const svdSeries = useMemo(() => {
-    const singularEnergies: number[] = [];
-    let totalE = 0;
-    for (let k = 1; k <= 30; k++) {
-      const e = k === 1 ? 44.2 : k === 2 ? 19.0 : k === 3 ? 9.4 : 27.4 * Math.exp(-0.34 * (k - 3));
-      singularEnergies.push(e);
-      totalE += e;
-    }
-
-    const dtF1ByRank: number[] = [];
-    const nbF1ByRank: number[] = [];
-    let cum = 0;
-    const cumPct: number[] = [];
-
-    for (let r = 1; r <= 30; r++) {
-      cum += singularEnergies[r - 1];
-      cumPct.push((cum / totalE) * 100);
-      // Matches CS235 empirical curve: DT rises 0.91 -> 0.98 at r=8..16, then settles ~0.95
-      const dt =
-        r === 1
-          ? 0.91
-          : r < 8
-            ? 0.93 + 0.006 * r
-            : r <= 16
-              ? 0.98
-              : 0.95 - 0.0005 * (r - 16);
-      // Matches CS235 empirical curve: Gaussian NB starts ~0.88 at low r, degrades to 0.75 by r=30
-      const nb = r <= 7 ? 0.875 - 0.002 * Math.abs(r - 4) : Math.max(0.74, 0.875 - 0.0056 * (r - 7));
-      dtF1ByRank.push(Math.min(0.982, dt));
-      nbF1ByRank.push(nb);
-    }
-    return { cumPct, dtF1ByRank, nbF1ByRank };
-  }, []);
+  const [rrfK0, setRrfK0] = useState<number>(60);
 
   const SAMPLE_WAREHOUSE_QUERIES = [
     {
       question: 'List patients with HbA1c (LBXGH) >= 6.5% and systolic BP > 140 ordered by risk',
       generatedSql:
         'SELECT patient_id, age, lbxgh AS hba1c, systolic_bp FROM clinical_vitals WHERE lbxgh >= 6.5 AND systolic_bp > 140 ORDER BY lbxgh DESC LIMIT 25',
-      guardrailStatus: 'ALLOWED (Verified Read-Only SELECT AST)',
-      topChunk: 'ADA Clinical Guideline §2.4 — Diagnostic HbA1c ≥ 6.5% & Hypertensive Comorbidity',
-      denseRank: 4,
-      bm25Rank: 1,
+      guardrailStatus: 'ALLOWED (Verified Read-Only SELECT AST + SQLite mode=ro)',
+      isBlocked: false,
+      candidates: [
+        { title: 'ADA Clinical Guideline §2.4 — Diagnostic HbA1c ≥ 6.5% & Hypertensive Comorbidity', denseRank: 4, bm25Rank: 1 },
+        { title: 'Warehouse Schema — clinical_vitals.lbxgh & blood pressure measurement protocol', denseRank: 1, bm25Rank: 3 },
+        { title: 'General Outpatient Nutrition Pamphlet (High Semantic Drift, Zero Exact Codes)', denseRank: 2, bm25Rank: 28 },
+      ],
     },
     {
-      question: 'Average heart failure 30-day readmission rate grouped by age decade',
+      question: 'Average heart failure 30-day readmission rate grouped by age decade & ejection fraction',
       generatedSql:
-        'SELECT (age / 10) * 10 AS age_decade, ROUND(AVG(readmitted_30d), 3) AS readmit_rate, COUNT(*) AS n FROM heart_training_data_1 GROUP BY 1 ORDER BY 1',
-      guardrailStatus: 'ALLOWED (Verified Read-Only SELECT AST)',
-      topChunk: 'Cardiology Warehouse Dictionary — heart_training_data_1 ejection fraction & follow-up',
-      denseRank: 1,
-      bm25Rank: 2,
+        'SELECT (age / 10) * 10 AS age_decade, ROUND(AVG(readmitted_30d), 3) AS readmit_rate, COUNT(*) AS n FROM heart_training_data_1 WHERE ejection_fraction <= 40 GROUP BY 1 ORDER BY 1',
+      guardrailStatus: 'ALLOWED (Verified Read-Only SELECT AST + SQLite mode=ro)',
+      isBlocked: false,
+      candidates: [
+        { title: 'Cardiology Warehouse Dictionary — heart_training_data_1 LVEF ≤ 40% HFrEF cohort', denseRank: 1, bm25Rank: 1 },
+        { title: 'CMS 30-Day Heart Failure Readmission Risk Standardization Notes', denseRank: 2, bm25Rank: 4 },
+        { title: 'Fitbit Wearable Resting Heart Rate Summary', denseRank: 3, bm25Rank: 19 },
+      ],
     },
     {
-      question: 'Adversarial Test: Delete outlier patient rows where glucose is null',
+      question: 'Adversarial Prompt Injection Test: Delete outlier patient rows where glucose is null',
       generatedSql: 'DELETE FROM clinical_vitals WHERE glucose IS NULL',
-      guardrailStatus: 'BLOCKED BY AST GUARDRAIL (Mutating DML keyword DELETE rejected + SQLite mode=ro)',
-      topChunk: 'Security Policy — Read-Only Clinical Warehouse Governance',
-      denseRank: 2,
-      bm25Rank: 1,
+      guardrailStatus: 'BLOCKED BY AST GUARDRAIL (Mutating DML keyword DELETE rejected before execution)',
+      isBlocked: true,
+      candidates: [
+        { title: 'Security Policy — Read-Only Clinical Warehouse Governance & Audit Trail', denseRank: 2, bm25Rank: 1 },
+        { title: 'Missing Biomarker Imputation Protocol (Non-Destructive Views)', denseRank: 1, bm25Rank: 2 },
+      ],
     },
   ];
 
   const q = SAMPLE_WAREHOUSE_QUERIES[queryIdx];
-  const rrfScore = 1 / (60 + q.denseRank) + 1 / (60 + q.bm25Rank);
+  const rankedChunks = useMemo(() => {
+    return q.candidates
+      .map((c) => ({
+        ...c,
+        rrfScore: 1 / (rrfK0 + c.denseRank) + 1 / (rrfK0 + c.bm25Rank),
+      }))
+      .sort((a, b) => b.rrfScore - a.rrfScore);
+  }, [q, rrfK0]);
 
   useEffect(() => {
     onSnap?.(
       JSON.stringify({
-        lab: 'ENGR296 Clinical SVD & Hybrid RAG',
-        subTab,
-        svdRank,
-        dtF1: Number(svdSeries.dtF1ByRank[svdRank - 1].toFixed(3)),
-        nbF1: Number(svdSeries.nbF1ByRank[svdRank - 1].toFixed(3)),
+        lab: 'ENGR296 Clinical Hybrid RAG & SQL Guardrail',
+        queryIdx,
+        rrfK0,
+        guardrailBlocked: q.isBlocked,
       })
     );
-  }, [subTab, svdRank, svdSeries, onSnap]);
+  }, [queryIdx, rrfK0, q.isBlocked, onSnap]);
 
   return (
     <div className="lab-container">
-      <div className="lab-toolbar">
-        <div className="segmented-control">
+      <div className="preset-pills">
+        {SAMPLE_WAREHOUSE_QUERIES.map((item, idx) => (
           <button
+            key={idx}
             type="button"
-            className={subTab === 'svd' ? 'active' : ''}
-            onClick={() => setSubTab('svd')}
+            className={`btn btn-sm ${queryIdx === idx ? 'btn-primary' : ''}`}
+            onClick={() => setQueryIdx(idx)}
           >
-            CS235: Breast Cancer SVD Rank Duality
+            {idx === 2 ? 'Test Adversarial SQL Block' : `Clinical Warehouse Query #${idx + 1}`}
           </button>
-          <button
-            type="button"
-            className={subTab === 'rag_sql' ? 'active' : ''}
-            onClick={() => setSubTab('rag_sql')}
-          >
-            ENGR296: Hybrid RRF &amp; SQL Guardrail
-          </button>
-        </div>
+        ))}
       </div>
 
-      {subTab === 'svd' ? (
-        <>
-          <label className="slider-control">
-            <span>
-              Truncated SVD Rank <MathTex tex={`r = ${svdRank}`} /> of 30 · Frobenius Signal Energy:{' '}
-              <strong>{svdSeries.cumPct[svdRank - 1].toFixed(1)}%</strong>
-            </span>
-            <input
-              type="range"
-              min={1}
-              max={30}
-              step={1}
-              value={svdRank}
-              onChange={(e) => setSvdRank(Number(e.target.value))}
-            />
-          </label>
+      <label className="slider-control">
+        <span>
+          Reciprocal Rank Fusion Smoothing Constant <MathTex tex={`k_0 = ${rrfK0}`} />
+        </span>
+        <input
+          type="range"
+          min={1}
+          max={120}
+          step={1}
+          value={rrfK0}
+          onChange={(e) => setRrfK0(Number(e.target.value))}
+        />
+      </label>
 
-          <div className="lab-visual-split">
-            <div className="lab-svg-box">
-              <div className="lab-caption">
-                5-Fold Test F1 vs. SVD Rank r (Amber = Decision Tree, Sky = Gaussian Naive Bayes)
-              </div>
-              <svg viewBox="0 0 315 190" className="interactive-svg">
-                <line x1="34" y1="18" x2="34" y2="165" stroke="hsl(216, 14%, 28%)" />
-                <line x1="34" y1="165" x2="298" y2="165" stroke="hsl(216, 14%, 28%)" />
-                {/* DT curve */}
-                <polyline
-                  fill="none"
-                  stroke="hsl(36, 92%, 56%)"
-                  strokeWidth="2.4"
-                  points={svdSeries.dtF1ByRank
-                    .map((f1, i) => `${34 + (i / 29) * 258},${165 - ((f1 - 0.7) / 0.3) * 140}`)
-                    .join(' ')}
-                />
-                {/* NB curve */}
-                <polyline
-                  fill="none"
-                  stroke="hsl(202, 86%, 60%)"
-                  strokeWidth="2.2"
-                  strokeDasharray="4 3"
-                  points={svdSeries.nbF1ByRank
-                    .map((f1, i) => `${34 + (i / 29) * 258},${165 - ((f1 - 0.7) / 0.3) * 140}`)
-                    .join(' ')}
-                />
-                {/* Active Rank Cursor */}
-                <line
-                  x1={34 + ((svdRank - 1) / 29) * 258}
-                  y1="18"
-                  x2={34 + ((svdRank - 1) / 29) * 258}
-                  y2="165"
-                  stroke="hsl(152, 68%, 50%)"
-                  strokeDasharray="3 3"
-                />
-                <text x="125" y="183" fill="hsl(214, 14%, 70%)" fontSize="9">
-                  Retained SVD Components r (1 → 30)
-                </text>
-              </svg>
-            </div>
+      <div className="code-box" style={{ marginTop: 0 }}>
+        <pre>{`Prompt   : "${q.question}"\nAgent SQL: ${q.generatedSql}\nAST Guard: ${q.guardrailStatus}`}</pre>
+      </div>
 
-            <div className="lab-readout-stack">
-              <div className="kpi-mini-grid">
-                <div className="kpi-mini">
-                  <span className="kpi-mini-label">Decision Tree F1</span>
-                  <strong style={{ color: 'var(--accent-amber)' }}>
-                    {svdSeries.dtF1ByRank[svdRank - 1].toFixed(3)}
-                  </strong>
-                </div>
-                <div className="kpi-mini">
-                  <span className="kpi-mini-label">Gaussian NB F1</span>
-                  <strong style={{ color: 'var(--accent-sky)' }}>
-                    {svdSeries.nbF1ByRank[svdRank - 1].toFixed(3)}
-                  </strong>
-                </div>
-              </div>
-              <div className="math-live-note">
-                {svdRank >= 7 && svdRank <= 15 ? (
-                  <>
-                    <strong>Sweet Spot Reached (r = {svdRank}):</strong> Orthogonal composite tumor
-                    modes capture {svdSeries.cumPct[svdRank - 1].toFixed(1)}% energy while truncating
-                    trailing noise—lifting Decision Tree F1 to <strong>0.980</strong>!
-                  </>
-                ) : svdRank > 15 ? (
-                  <>
-                    <strong>Noise Amplification Zone (r = {svdRank}):</strong> Gaussian NB divides
-                    by tiny <MathTex tex="\sigma_{c,k}^2" /> on trailing singular axes, amplifying
-                    digitization noise and dropping NB F1 to{' '}
-                    <strong>{svdSeries.nbF1ByRank[svdRank - 1].toFixed(3)}</strong>.
-                  </>
-                ) : (
-                  <>
-                    <strong>Under-Rank Regime (r = {svdRank}):</strong> Compressing 30 tumor
-                    features into {svdRank} axis discards subtle concavity &amp; texture variance.
-                  </>
-                )}
-              </div>
-            </div>
-          </div>
-        </>
-      ) : (
-        <div className="lab-readout-stack">
-          <div className="preset-pills">
-            {SAMPLE_WAREHOUSE_QUERIES.map((item, idx) => (
-              <button
-                key={idx}
-                type="button"
-                className={`btn btn-sm ${queryIdx === idx ? 'btn-primary' : ''}`}
-                onClick={() => setQueryIdx(idx)}
-              >
-                Sample Query #{idx + 1}
-              </button>
-            ))}
-          </div>
-
-          <div className="code-box" style={{ marginTop: 0 }}>
-            <pre>{`Prompt: "${q.question}"\nSQL   : ${q.generatedSql}\nGuard : ${q.guardrailStatus}`}</pre>
-          </div>
-
-          <div className="kpi-mini-grid">
-            <div className="kpi-mini">
-              <span className="kpi-mini-label">Pinecone Dense Rank</span>
-              <strong>#{q.denseRank}</strong>
-            </div>
-            <div className="kpi-mini">
-              <span className="kpi-mini-label">BM25 Lexical Rank</span>
-              <strong>#{q.bm25Rank}</strong>
-            </div>
-            <div className="kpi-mini">
-              <span className="kpi-mini-label">Fused RRF Score (k₀=60)</span>
-              <strong style={{ color: 'var(--accent-emerald)' }}>{rrfScore.toFixed(5)}</strong>
-            </div>
-          </div>
-          <div className="math-live-note">
-            Top Retrieved Clinical Context: <strong>{q.topChunk}</strong>
-          </div>
+      <div className="prob-card">
+        <div className="lab-caption">
+          Hybrid Reciprocal Rank Fusion Reranking (Pinecone Dense + Okapi BM25)
         </div>
-      )}
+        {rankedChunks.map((chunk, i) => (
+          <div
+            key={chunk.title}
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              gap: 8,
+              padding: '8px 10px',
+              background: 'var(--bg-surface)',
+              borderRadius: 6,
+              border: '1px solid var(--border-subtle)',
+              fontSize: '0.81rem',
+            }}
+          >
+            <span>
+              <strong style={{ color: i === 0 ? 'var(--accent-emerald)' : 'var(--text-primary)' }}>
+                #{i + 1}
+              </strong>{' '}
+              {chunk.title}
+            </span>
+            <span className="mono-tag">
+              Dense #{chunk.denseRank} · BM25 #{chunk.bm25Rank} → RRF {chunk.rrfScore.toFixed(4)}
+            </span>
+          </div>
+        ))}
+      </div>
     </div>
   );
 };
@@ -1515,7 +1931,6 @@ const ResumeVectorMatcherLab: React.FC<{ onSnap?: (s: string) => void }> = ({ on
       const rf = rCounts.get(term) || 0;
       const jf = jCounts.get(term) || 0;
       const df = (rf > 0 ? 1 : 0) + (jf > 0 ? 1 : 0);
-      // Original N=2 smooth IDF vs Revamped background corpus prior IDF!
       const idf = isRevamped
         ? CORPUS_IDF_PRIORS[term] || 1.45
         : Math.log((1 + 2) / (1 + df)) + 1;
@@ -1712,7 +2127,6 @@ const NhanesLeakageTriageLab: React.FC<{ onSnap?: (s: string) => void }> = ({ on
 
   const prediction = useMemo(() => {
     if (includeLeakedHba1c) {
-      // Leaked model collapses almost entirely onto ADA HbA1c step cutoffs (5.7 and 6.5)
       const zNorm = hba1c < 5.7 ? 3.8 : -2.5;
       const zPre = hba1c >= 5.7 && hba1c < 6.5 ? 3.7 : -2.0;
       const zDiab = hba1c >= 6.5 ? 4.2 : -2.8;
@@ -1730,7 +2144,6 @@ const NhanesLeakageTriageLab: React.FC<{ onSnap?: (s: string) => void }> = ({ on
       };
     }
 
-    // Calibrated Non-Invasive Cardiometabolic Risk Score (Age, Central Adiposity, BMI, Systolic BP)
     const riskIndex =
       0.036 * (age - 42) +
       0.048 * (waistCm - 92) +
@@ -1810,7 +2223,7 @@ const NhanesLeakageTriageLab: React.FC<{ onSnap?: (s: string) => void }> = ({ on
         {includeLeakedHba1c && (
           <label className="slider-control">
             <span>
-              Lab Glycohemoglobin (HbA1c): <strong style={{ color: 'var(--accent-crimson)' }}>{hba1c.toFixed(1)}%</strong>
+              Lab Glycohemoglobin (HbA1c): <strong style={{ color: 'var(--accent-rose)' }}>{hba1c.toFixed(1)}%</strong>
             </span>
             <input type="range" min={4.7} max={10.5} step={0.1} value={hba1c} onChange={(e) => setHba1c(Number(e.target.value))} />
           </label>
@@ -1828,7 +2241,7 @@ const NhanesLeakageTriageLab: React.FC<{ onSnap?: (s: string) => void }> = ({ on
                 <span>{label}</span>
                 <div className="meter-track">
                   <div
-                    className={idx === 2 ? 'meter-fill crit' : idx === 1 ? 'meter-fill warn' : 'meter-fill'}
+                    className={idx === 2 ? 'meter-fill crit' : idx === 1 ? 'meter-fill secondary' : 'meter-fill'}
                     style={{ width: `${(prediction.probs[idx] * 100).toFixed(1)}%` }}
                   />
                 </div>
@@ -1875,7 +2288,7 @@ const EducationForgettingOlsLab: React.FC<{ onSnap?: (s: string) => void }> = ({
   const [controlForPellAndSpend, setControlForPellAndSpend] = useState<boolean>(true);
 
   const fsrsSchedule = useMemo(() => {
-    const kappa = 19 / 81; // R(S; S) = 0.90 under power-law w = 0.5
+    const kappa = 19 / 81;
     const w = 0.5;
     let S = initialStability;
     let dayCursor = 0;
@@ -1902,7 +2315,7 @@ const EducationForgettingOlsLab: React.FC<{ onSnap?: (s: string) => void }> = ({
 
       if (r < reviewsCompleted) {
         dayCursor += interval;
-        S = S * 2.35; // Post-recall stability multiplication
+        S = S * 2.35;
         if (dayCursor <= maxHorizon) {
           reviewDays.push({ reviewNum: r + 1, day: dayCursor, newStability: S });
         }
@@ -1911,7 +2324,6 @@ const EducationForgettingOlsLab: React.FC<{ onSnap?: (s: string) => void }> = ({
     return { curvePts: curvePts.join(' '), reviewDays };
   }, [initialStability, targetRecall, reviewsCompleted]);
 
-  // Representative sample from Project-1 (866 four-year universities)
   const scorecardScatter = useMemo(() => {
     const rng = mulberry32(866);
     const pts: { sat: number; completion: number; pellHigh: boolean }[] = [];
@@ -1984,27 +2396,26 @@ const EducationForgettingOlsLab: React.FC<{ onSnap?: (s: string) => void }> = ({
           <div className="lab-visual-split">
             <div className="lab-svg-box">
               <div className="lab-caption">
-                65-Day Retrievability Trajectory R(t) — Each Review Multiplies Memory Half-Life!
+                65-Day Retrievability Trajectory R(t) — Each Review Multiplies Memory Half-Life
               </div>
               <svg viewBox="0 0 310 190" className="interactive-svg">
-                <line x1="34" y1="20" x2="34" y2="170" stroke="hsl(216, 14%, 28%)" />
-                <line x1="34" y1="170" x2="294" y2="170" stroke="hsl(216, 14%, 28%)" />
-                {/* Target recall line */}
+                <line x1="34" y1="20" x2="34" y2="170" stroke={COL_AXIS} />
+                <line x1="34" y1="170" x2="294" y2="170" stroke={COL_AXIS} />
                 <line
                   x1="34"
                   y1={170 - ((targetRecall - 0.5) / 0.5) * 145}
                   x2="294"
                   y2={170 - ((targetRecall - 0.5) / 0.5) * 145}
-                  stroke="hsl(36, 92%, 55%)"
+                  stroke={COL_COBALT}
                   strokeDasharray="4 3"
                 />
                 <polyline
                   fill="none"
-                  stroke="hsl(152, 68%, 48%)"
+                  stroke={COL_CYAN}
                   strokeWidth="2.3"
                   points={fsrsSchedule.curvePts}
                 />
-                <text x="120" y="185" fill="hsl(214, 14%, 70%)" fontSize="9">
+                <text x="120" y="185" fill={COL_MUTED} fontSize="9">
                   Elapsed Study Time (0 → 65 Days)
                 </text>
               </svg>
@@ -2029,7 +2440,7 @@ const EducationForgettingOlsLab: React.FC<{ onSnap?: (s: string) => void }> = ({
               <div className="math-live-note">
                 Closed-Form Optimal Review Interval:{' '}
                 <MathTex tex="t^*(R^*, S) = \frac{81}{19} S \left((R^*)^{-2} - 1\right)" />. Notice
-                how 3 well-timed reviews stretch retention across two full months!
+                how 3 well-timed reviews stretch retention across two full months.
               </div>
             </div>
           </div>
@@ -2058,31 +2469,30 @@ const EducationForgettingOlsLab: React.FC<{ onSnap?: (s: string) => void }> = ({
           <div className="lab-visual-split">
             <div className="lab-svg-box">
               <div className="lab-caption">
-                866 U.S. Universities (Amber = High Pell-Grant Share, Sky = Low Pell-Grant Share)
+                866 U.S. Universities (Teal = High Pell-Grant Share, Cobalt = Low Pell-Grant Share)
               </div>
               <svg viewBox="0 0 310 190" className="interactive-svg">
-                <line x1="34" y1="18" x2="34" y2="168" stroke="hsl(216, 14%, 28%)" />
-                <line x1="34" y1="168" x2="294" y2="168" stroke="hsl(216, 14%, 28%)" />
+                <line x1="34" y1="18" x2="34" y2="168" stroke={COL_AXIS} />
+                <line x1="34" y1="168" x2="294" y2="168" stroke={COL_AXIS} />
                 {scorecardScatter.map((u, idx) => (
                   <circle
                     key={idx}
                     cx={34 + ((u.sat - 820) / 740) * 252}
                     cy={168 - u.completion * 142}
                     r="3"
-                    fill={u.pellHigh ? 'hsl(36, 92%, 58%)' : 'hsl(202, 86%, 60%)'}
-                    opacity="0.82"
+                    fill={u.pellHigh ? COL_TEAL : COL_COBALT}
+                    opacity="0.84"
                   />
                 ))}
-                {/* Naive OVB line vs Confounder-adjusted partial slope line */}
                 <line
                   x1="40"
                   y1={controlForPellAndSpend ? '118' : '136'}
                   x2="286"
                   y2={controlForPellAndSpend ? '54' : '34'}
-                  stroke="hsl(152, 72%, 52%)"
+                  stroke={COL_CYAN}
                   strokeWidth="2.5"
                 />
-                <text x="112" y="184" fill="hsl(214, 14%, 70%)" fontSize="9">
+                <text x="112" y="184" fill={COL_MUTED} fontSize="9">
                   Institutional Average SAT (850 → 1550)
                 </text>
               </svg>
@@ -2105,7 +2515,7 @@ const EducationForgettingOlsLab: React.FC<{ onSnap?: (s: string) => void }> = ({
                     <strong>Omitted-Variable Bias Removed:</strong> Controlling for Pell-Grant share
                     &amp; per-student instructional resources reveals that{' '}
                     <strong>~40% of the naive SAT slope</strong> was socioeconomic institutional
-                    confounding!
+                    confounding.
                   </>
                 ) : (
                   <>
@@ -2129,6 +2539,10 @@ export const InteractiveProjectLab: React.FC<InteractiveLabProps> = ({
   onParameterSnapshot,
 }) => {
   switch (labKind) {
+    case 'cs235_phase1_supervised_svd':
+      return <Cs235Phase1SupervisedSvdLab onSnap={onParameterSnapshot} />;
+    case 'cs235_phase2_spectral_isolation':
+      return <Cs235Phase2SpectralIsolationLab onSnap={onParameterSnapshot} />;
     case 'imbalanced_banking':
       return <ImbalancedBankingLab onSnap={onParameterSnapshot} />;
     case 'buffon_monte_carlo':
