@@ -15,6 +15,7 @@ import {
   Briefcase,
   CheckCircle2,
   Code2,
+  Compass,
   Copy,
   ExternalLink,
   Eye,
@@ -57,6 +58,7 @@ import {
   MOHAMED_RESUME,
 } from './data/resumeAndProjects';
 import { InteractiveProjectLab } from './components/InteractiveLabs';
+import { GameModeView } from './components/GameMode';
 import { MathTex, RichMathText } from './components/MathBlock';
 
 interface LiveResumeSyncState {
@@ -492,9 +494,114 @@ export default function App() {
     [studyNotes, activeStudio.slug]
   );
 
+  // Strictly non-hidden studios for Game Mode portals
+  const nonHiddenStudios = useMemo(
+    () => DS_PROJECT_STUDIOS.filter((s) => !isStudioHidden(s.slug)),
+    [isStudioHidden]
+  );
+
+  const handlePersistGameChamberMastery = useCallback(
+    async (
+      projectSlug: string,
+      checkpointId: string,
+      category: ConceptMasteryRecord['category'],
+      confidence = 5,
+      requireSignInPrompt = false
+    ) => {
+      if (!auth.currentUser && !requireSignInPrompt) return;
+      setErrorMsg('');
+      try {
+        const activeUser = await ensureSignedInWithGoogle();
+        const docId = `${activeUser.uid.slice(0, 12)}_${checkpointId}`.replace(
+          /[^a-zA-Z0-9_-]/g,
+          '_'
+        );
+        await setDoc(doc(db, 'conceptMastery', docId), {
+          ownerId: activeUser.uid,
+          projectSlug: projectSlug.slice(0, 80),
+          checkpointId: checkpointId.slice(0, 100),
+          category,
+          mastered: true,
+          confidence: Math.min(5, Math.max(1, Math.round(confidence))),
+          updatedAt: new Date().toISOString(),
+        });
+      } catch (err) {
+        if (String(err).includes('Missing or insufficient permissions')) {
+          handleFirestoreError(err, OperationType.WRITE, 'conceptMastery');
+        }
+        if (requireSignInPrompt) {
+          setErrorMsg(
+            err instanceof Error
+              ? err.message
+              : 'Sign in with Google to save Game Mode progress.'
+          );
+        }
+      }
+    },
+    []
+  );
+
+  const handleSyncBatchGameMastery = useCallback(
+    async (
+      items: {
+        projectSlug: string;
+        checkpointId: string;
+        category: ConceptMasteryRecord['category'];
+      }[]
+    ) => {
+      if (items.length === 0) return;
+      setErrorMsg('');
+      try {
+        const activeUser = await ensureSignedInWithGoogle();
+        const nowIso = new Date().toISOString();
+        await Promise.all(
+          items.map((item) => {
+            const docId = `${activeUser.uid.slice(0, 12)}_${item.checkpointId}`.replace(
+              /[^a-zA-Z0-9_-]/g,
+              '_'
+            );
+            return setDoc(doc(db, 'conceptMastery', docId), {
+              ownerId: activeUser.uid,
+              projectSlug: item.projectSlug.slice(0, 80),
+              checkpointId: item.checkpointId.slice(0, 100),
+              category: item.category,
+              mastered: true,
+              confidence: 5,
+              updatedAt: nowIso,
+            });
+          })
+        );
+        setBannerMsg(
+          `Saved ${items.length} solved Game Mode ${
+            items.length === 1 ? 'chamber' : 'chambers'
+          } to your learning profile.`
+        );
+      } catch (err) {
+        if (String(err).includes('Missing or insufficient permissions')) {
+          handleFirestoreError(err, OperationType.WRITE, 'conceptMastery');
+        }
+        setErrorMsg(
+          err instanceof Error
+            ? err.message
+            : 'Open in a standalone browser tab to complete Google Sign-In.'
+        );
+      }
+    },
+    []
+  );
+
   const masteredCountForStudio = useCallback(
-    (slug: string) =>
-      masteryRecords.filter((m) => m.projectSlug === slug && m.mastered).length,
+    (slug: string) => {
+      const studio = DS_PROJECT_STUDIOS.find((s) => s.slug === slug);
+      if (!studio) return 0;
+      const studioCheckpointIds = new Set(studio.checkpoints.map((c) => c.id));
+      return masteryRecords.filter(
+        (m) =>
+          m.projectSlug === slug &&
+          m.mastered &&
+          studioCheckpointIds.has(m.checkpointId)
+      ).length;
+    },
     [masteryRecords]
   );
 
@@ -534,7 +641,8 @@ export default function App() {
             <a href={MOHAMED_RESUME.websiteUrl} target="_blank" rel="noopener noreferrer">
               mohamedmartino.com
             </a>{' '}
-            with instant toggling between stakeholder demos and first-principles mathematics.
+            with instant toggling between stakeholder demos, first-principles mathematics, and
+            playable Game Mode.
           </p>
         </div>
 
@@ -543,8 +651,13 @@ export default function App() {
             <button
               id="btn-mode-demo"
               type="button"
-              className={`mode-toggle-btn ${studioMode === 'demo' ? 'active-demo' : ''}`}
-              onClick={() => setStudioMode('demo')}
+              className={`mode-toggle-btn ${
+                primaryView !== 'game' && studioMode === 'demo' ? 'active-demo' : ''
+              }`}
+              onClick={() => {
+                setStudioMode('demo');
+                if (primaryView === 'game') setPrimaryView('studio');
+              }}
             >
               <Play size={14} />
               Showcase Demo Mode
@@ -552,11 +665,25 @@ export default function App() {
             <button
               id="btn-mode-learning"
               type="button"
-              className={`mode-toggle-btn ${studioMode === 'learning' ? 'active-learning' : ''}`}
-              onClick={() => setStudioMode('learning')}
+              className={`mode-toggle-btn ${
+                primaryView !== 'game' && studioMode === 'learning' ? 'active-learning' : ''
+              }`}
+              onClick={() => {
+                setStudioMode('learning');
+                if (primaryView === 'game') setPrimaryView('studio');
+              }}
             >
               <Sigma size={14} />
               First-Principles Learning Mode
+            </button>
+            <button
+              id="btn-mode-game"
+              type="button"
+              className={`mode-toggle-btn ${primaryView === 'game' ? 'active-game' : ''}`}
+              onClick={() => setPrimaryView('game')}
+            >
+              <Compass size={14} />
+              Game Mode
             </button>
           </div>
 
@@ -613,6 +740,16 @@ export default function App() {
             <span className="tab-count">
               {DS_PROJECT_STUDIOS.length - hiddenStudiosCount}
             </span>
+          </button>
+          <button
+            id="nav-tab-game"
+            type="button"
+            className={`nav-tab ${primaryView === 'game' ? 'active' : ''}`}
+            onClick={() => setPrimaryView('game')}
+          >
+            <Compass size={15} />
+            Game Mode
+            <span className="tab-count">{nonHiddenStudios.length} Portals</span>
           </button>
           <button
             id="nav-tab-resume"
@@ -1366,6 +1503,22 @@ export default function App() {
             )}
           </main>
         </div>
+      )}
+
+      {/* ===================================================================== */}
+      {/* VIEW 1B: GAME MODE — PORTAL WAITING LOBBY & FIRST-PRINCIPLES QUESTS   */}
+      {/* ===================================================================== */}
+      {primaryView === 'game' && (
+        <GameModeView
+          visibleStudios={nonHiddenStudios}
+          hiddenStudiosCount={hiddenStudiosCount}
+          user={user}
+          masteryRecords={masteryRecords}
+          onPersistChamberMastery={handlePersistGameChamberMastery}
+          onSyncBatchMastery={handleSyncBatchGameMastery}
+          onOpenManageVisibility={() => setShowVisibilityModal(true)}
+          onOpenFullStudio={openStudioBySlug}
+        />
       )}
 
       {/* ===================================================================== */}

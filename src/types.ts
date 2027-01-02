@@ -1,5 +1,39 @@
 export type StudioMode = 'demo' | 'learning';
-export type PrimaryView = 'studio' | 'resume' | 'catalog';
+export type PrimaryView = 'studio' | 'game' | 'resume' | 'catalog';
+
+export type CodexTabKind = 'blueprint' | 'techniques' | 'math' | 'lab';
+
+export interface GameChamberQuestion {
+  id: string;
+  chamberNumber: 1 | 2 | 3 | 4;
+  chamberTitle: string;
+  dimensionLabel: string;
+  category: 'past_audit' | 'new_technique' | 'first_principles_math' | 'parameter_decision';
+  recommendedCodexTab: CodexTabKind;
+  contextSetup: string;
+  questionLatex: string;
+  clueLatex: string;
+  optionsLatex: string[];
+  correctIndex: number;
+  optionDiagnostics: string[];
+  proofEquationLatex: string;
+  takeawayLatex: string;
+}
+
+export interface ProjectGameQuest {
+  projectSlug: string;
+  portalShortName: string;
+  portalGlyph: string;
+  realmSubtitle: string;
+  architectSynthesis: string;
+  chambers: [
+    GameChamberQuestion,
+    GameChamberQuestion,
+    GameChamberQuestion,
+    GameChamberQuestion,
+  ];
+}
+
 
 export interface MetricComparison {
   metric: string;

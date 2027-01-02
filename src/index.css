@@ -182,6 +182,11 @@ a:hover {
   color: hsl(215, 32%, 7%);
 }
 
+.mode-toggle-btn.active-game {
+  background: var(--accent-steel);
+  color: hsl(215, 32%, 7%);
+}
+
 /* Buttons */
 .btn {
   display: inline-flex;
@@ -1189,6 +1194,628 @@ a:hover {
   padding-bottom: 0;
 }
 
+/* ========================================================================= */
+/* GAME MODE: THE FIRST-PRINCIPLES OBSERVATORY LOBBY & PORTAL SANCTUMS       */
+/* ========================================================================= */
+.game-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-top: 18px;
+  transition: opacity 220ms ease;
+}
+
+.game-shell.warp-flash {
+  animation: portalArrivalFade 360ms ease;
+}
+
+@keyframes portalArrivalFade {
+  0% {
+    opacity: 0.32;
+    transform: scale(0.992);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.game-header-bar {
+  padding: 18px 22px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.game-header-copy {
+  max-width: 760px;
+}
+
+.game-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.71rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-steel);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.game-lobby-title {
+  margin: 4px 0 4px;
+  font-family: var(--font-serif);
+  font-size: 1.44rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--text-primary);
+}
+
+.game-header-copy kbd {
+  display: inline-block;
+  padding: 1px 6px;
+  margin: 0 2px;
+  font-family: var(--font-mono);
+  font-size: 0.73rem;
+  background: var(--bg-inset);
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  color: var(--text-primary);
+}
+
+.game-kpi-cluster {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.game-stat-pill {
+  padding: 9px 14px;
+  background: var(--bg-inset);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 112px;
+}
+
+.game-stat-label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.game-stat-pill strong {
+  font-family: var(--font-mono);
+  font-size: 0.96rem;
+  color: var(--text-primary);
+}
+
+.game-lobby-grid {
+  display: grid;
+  grid-template-columns: 1.38fr 0.62fr;
+  gap: 18px;
+  align-items: stretch;
+}
+
+.game-canvas-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.game-canvas-wrap {
+  width: 100%;
+  background: var(--bg-inset);
+  border-bottom: 1px solid var(--border-subtle);
+  overflow: hidden;
+}
+
+.game-lobby-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 900 / 520;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.game-canvas-footer {
+  padding: 12px 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.game-legend-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.legend-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.legend-dot.cyan {
+  background: var(--accent-primary);
+}
+
+.legend-dot.emerald {
+  background: var(--accent-emerald);
+}
+
+.legend-dot.cobalt {
+  background: var(--accent-steel);
+}
+
+.game-inspector-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.game-inspector-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1.26;
+  color: var(--text-primary);
+}
+
+.game-inspector-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex: 1;
+}
+
+.game-inspector-desc {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.game-chamber-preview-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.game-chamber-preview-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 11px;
+  background: var(--bg-inset);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+}
+
+.game-chamber-preview-item.done {
+  border-color: hsla(162, 68%, 48%, 0.42);
+  background: hsla(162, 68%, 46%, 0.08);
+}
+
+.chamber-roman {
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-primary);
+  flex-shrink: 0;
+}
+
+.game-chamber-preview-item.done .chamber-roman {
+  background: var(--accent-emerald-soft);
+  color: hsl(162, 78%, 68%);
+}
+
+.chamber-preview-name {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.chamber-preview-dim {
+  font-size: 0.73rem;
+  color: var(--text-muted);
+}
+
+.game-inspector-actions {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+/* Quick-Select Portal Directory Cards */
+.game-portal-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 12px;
+}
+
+.game-portal-card {
+  padding: 14px 15px;
+  background: var(--bg-inset);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.game-portal-card:hover {
+  border-color: var(--border-strong);
+  background: hsla(213, 24%, 11.5%, 0.75);
+}
+
+.game-portal-card.selected {
+  border-color: hsla(195, 88%, 58%, 0.45);
+}
+
+.game-portal-card.completed {
+  border-color: hsla(162, 68%, 48%, 0.42);
+}
+
+.game-portal-card-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.game-portal-card-sub {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  line-height: 1.45;
+  flex: 1;
+}
+
+.game-portal-card-btns {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+/* Inside-Portal Sanctum Layout */
+.game-sanctum-header {
+  padding: 18px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.game-sanctum-top-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.game-sanctum-title-block {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.chamber-stepper {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.chamber-step-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-inset);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 130ms ease, border-color 130ms ease;
+}
+
+.chamber-step-btn:hover {
+  background: var(--bg-surface-hover);
+}
+
+.chamber-step-btn.current {
+  background: var(--bg-elevated);
+  border-color: hsla(195, 88%, 60%, 0.55);
+  box-shadow: var(--shadow-surface);
+}
+
+.chamber-step-btn.solved {
+  border-color: hsla(162, 68%, 48%, 0.45);
+}
+
+.chamber-step-badge {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-primary);
+  flex-shrink: 0;
+}
+
+.chamber-step-btn.solved .chamber-step-badge {
+  background: var(--accent-emerald-soft);
+  color: hsl(162, 80%, 68%);
+}
+
+.chamber-step-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.chamber-step-text strong {
+  font-size: 0.79rem;
+  color: var(--text-primary);
+}
+
+.chamber-step-text span {
+  font-size: 0.73rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.game-sanctum-grid {
+  display: grid;
+  grid-template-columns: 1.04fr 0.96fr;
+  gap: 18px;
+  align-items: start;
+}
+
+.codex-tabs-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 10px 18px;
+  background: var(--bg-inset);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.codex-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.codex-tab-btn:hover {
+  color: var(--text-primary);
+}
+
+.codex-tab-btn.active {
+  background: var(--bg-elevated);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.game-codex-body {
+  max-height: 760px;
+  overflow-y: auto;
+}
+
+.game-quiz-body {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.game-context-card {
+  padding: 13px 15px;
+  background: var(--bg-inset);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.game-context-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.game-question-prompt {
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  font-weight: 500;
+  line-height: 1.48;
+  color: var(--text-primary);
+}
+
+.game-clue-box {
+  margin-top: 9px;
+  padding: 11px 14px;
+  background: var(--accent-primary-soft);
+  border: 1px solid hsla(195, 88%, 58%, 0.34);
+  border-radius: var(--radius-sm);
+  font-size: 0.84rem;
+  color: var(--text-primary);
+  line-height: 1.55;
+}
+
+.game-options-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.game-choice-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.game-choice-btn {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-inset);
+  color: var(--text-primary);
+  font-size: 0.87rem;
+  line-height: 1.52;
+  cursor: pointer;
+  transition: background-color 130ms ease, border-color 130ms ease;
+}
+
+.game-choice-btn:hover {
+  background: var(--bg-surface-hover);
+  border-color: hsla(205, 38%, 85%, 0.32);
+}
+
+.game-choice-btn.choice-correct {
+  background: var(--accent-emerald-soft);
+  border-color: hsla(162, 70%, 50%, 0.62);
+}
+
+.game-choice-btn.choice-wrong {
+  background: var(--accent-rose-soft);
+  border-color: hsla(346, 76%, 60%, 0.48);
+}
+
+.choice-letter {
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-primary);
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.game-choice-btn.choice-correct .choice-letter {
+  background: var(--accent-emerald);
+  color: hsl(215, 34%, 7%);
+}
+
+.game-choice-btn.choice-wrong .choice-letter {
+  background: var(--accent-rose);
+  color: hsl(215, 34%, 7%);
+}
+
+.choice-content {
+  flex: 1;
+}
+
+.choice-diagnostic-note {
+  padding: 9px 12px;
+  margin-left: 36px;
+  background: hsla(346, 45%, 12%, 0.45);
+  border: 1px solid hsla(346, 76%, 60%, 0.3);
+  border-radius: var(--radius-sm);
+  font-size: 0.81rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.game-proof-unlock {
+  padding: 15px 16px;
+  background: var(--bg-inset);
+  border: 1px solid hsla(162, 68%, 48%, 0.45);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.game-next-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+.game-synthesis-banner {
+  padding: 16px 18px;
+  background: var(--bg-inset);
+  border: 1px solid hsla(162, 68%, 48%, 0.38);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+}
+
+.game-synthesis-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+@media (max-width: 1120px) {
+  .game-lobby-grid,
+  .game-sanctum-grid,
+  .game-synthesis-grid {
+    grid-template-columns: 1fr;
+  }
+  .chamber-stepper {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .game-codex-body {
+    max-height: none;
+  }
+}
+
 @media (max-width: 1040px) {
   .studio-workspace {
     grid-template-columns: 1fr;
@@ -1219,4 +1846,11 @@ a:hover {
   .prob-bar-row {
     grid-template-columns: 120px 1fr 48px;
   }
+  .chamber-stepper {
+    grid-template-columns: 1fr;
+  }
+  .choice-diagnostic-note {
+    margin-left: 0;
+  }
 }
+
